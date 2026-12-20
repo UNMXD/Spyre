@@ -4981,6 +4981,14 @@ if (typeof document !== "undefined") {
      next boundary of its own clip length (16, 32 or 64 bars), so it
      always lands on its own downbeat. */
   var TRACKS = {
+    /* Epic (Dec 20): parts exported as 32 s loops at 90 BPM (12 bars of 4/4,
+       1 bar = 2.67 s). The phrase line is 6 bars (16 s): parts 3, 4 and 5
+       repeat every 16 s, so any change on a phrase line stays in time.
+       eS (Simple Guitar) is the opener; until its file arrives (the first
+       export was silent), part 2 opens instead. Arranged by musicEpic(). */
+    epic: { name: "Epic", loop: 1411200 / 44100, bar: 1411200 / 44100 / 12,
+      files: { e2: "epic-2", e3: "epic-3", e4: "epic-4", e5: "epic-5", e6: "epic-6" },
+      gain: { eS: 0.6, e2: 0.6, e3: 0.6, e4: 0.65, e5: 0.65, e6: 1.0 } },
     /* Guitar (Dec 19): seven parts, each a 40.32 s loop at 125 BPM (84
        beats), exported in sync and normalized, so the gains balance them by
        loudness. bar = 4 beats; the phrase is 12 beats (the "anywhere" riffs
@@ -4990,7 +4998,7 @@ if (typeof document !== "undefined") {
        are the backing. Arranged by musicGuitar(). */
     guitar: { name: "Guitar", loop: 1778112 / 44100, bar: 1778112 / 44100 / 21,
       files: { gr: "guitar-rhythm", gl: "guitar-lead", ga: "guitar-anywhere", ga2: "guitar-anywhere2", g7: "guitar-7", g8x: "guitar-8", g9: "guitar-9" },
-      gain: { gr: 0.7, gl: 0.94, ga: 0.72, ga2: 1.4, g7: 0.43, g8x: 0.68, g9: 0.94 } },
+      gain: { gr: 0.7, gl: 0.94, ga: 0.72, ga2: 0.55, g7: 0.43, g8x: 0.68, g9: 0.94 } },
     /* Orchestra (Gameplay 2, second take, Dec 19): ten parts, each a 46.27 s
        loop (64 Ableton bars at this tempo; 1 bar = 0.723 s), exported in sync
        and normalized, so the gains below follow Bobby's Ableton faders
@@ -5041,7 +5049,14 @@ if (typeof document !== "undefined") {
     mus.master = ctx.createGain(); mus.master.gain.value = 0.0001;
     /* glue: a gentle compressor so stacked parts never clip */
     var comp = ctx.createDynamicsCompressor(); comp.threshold.value = -12; comp.knee.value = 8; comp.ratio.value = 3; comp.attack.value = 0.02; comp.release.value = 0.3;
-    mus.master.connect(comp); comp.connect(S.out);
+    /* effects: a low-pass filter for sweeps (wide open = no effect) and a
+       delay send for echo throws (silent until musicThrow). */
+    mus.lp = ctx.createBiquadFilter(); mus.lp.type = "lowpass"; mus.lp.frequency.value = 20000; mus.lp.Q.value = 0.9;
+    mus.master.connect(mus.lp); mus.lp.connect(comp); comp.connect(S.out);
+    mus.dSend = ctx.createGain(); mus.dSend.gain.value = 0;
+    var dl = ctx.createDelay(2), fb = ctx.createGain(), dTone = ctx.createBiquadFilter();
+    dl.delayTime.value = Math.min(1.5, MUSIC_BAR * 3 / 16); fb.gain.value = 0.42; dTone.type = "lowpass"; dTone.frequency.value = 2600;
+    mus.lp.connect(mus.dSend); mus.dSend.connect(dl); dl.connect(dTone); dTone.connect(fb); fb.connect(dl); dTone.connect(comp);
     /* big-moment reverb: a send that is silent until musicVerb() swells it */
     mus.wet = ctx.createGain(); mus.wet.gain.value = 0;
     var cv = ctx.createConvolver(), len = Math.floor(ctx.sampleRate * 3.6), ir = ctx.createBuffer(2, len, ctx.sampleRate);
@@ -5053,14 +5068,14 @@ if (typeof document !== "undefined") {
       var src = ctx.createBufferSource(); src.buffer = b; src.loop = true;
       src.loopStart = off; src.loopEnd = off + MUSIC_LOOP;
       /* Layer 1 is at full level from the very first beat, so the first chord isn't faded away. */
-      var first = k === "g1" || k === "gr";
+      var first = k === "g1" || k === "gr" || k === "eS" || (k === "e2" && !MUSIC_FILES.eS);
       var g = ctx.createGain(); g.gain.value = first ? MUSIC_GAIN[k] : 0; if (first) { g._want = MUSIC_GAIN[k]; }
       src.connect(g); g.connect(mus.master); src.start(mus.t0, off);
       mus.src[k] = src; mus.g[k] = g;
     });
     mus.master.gain.setValueAtTime(0.0001, mus.t0 - 0.02);
     mus.master.gain.linearRampToValueAtTime(0.32, mus.t0 + 0.01); /* no long fade-in: it starts right on the first chord */
-    mus.playing = true; mus.war = false; mus.warAt = null; mus.dr = null; mus.sc = null; mus.rnd = null; mus.gs = null;
+    mus.playing = true; mus.war = false; mus.warAt = null; mus.dr = null; mus.sc = null; mus.rnd = null; mus.gs = null; mus.es = null;
     mus.l2At = 4 + Math.floor(Math.random() * 9); /* 2 to 6 full moves in */
   }
   function musicStop(S, fade) {
@@ -5131,6 +5146,7 @@ if (typeof document !== "undefined") {
       });
       return;
     }
+    if (musicTrack === "epic") { musicEpic(S, moveNo, musicDrama(moveNo)); return; }
     musicGuitar(S, moveNo, musicDrama(moveNo));
   }
   /* Orchestra drama: from move 15 on, the last five parts (18, 20-1, 20-2,
@@ -5251,6 +5267,87 @@ if (typeof document !== "undefined") {
        back on the next line with a reverb bloom.
      - Every change lands on a phrase line (12 beats). Parts either hit the
        downbeat, swell in over a phrase, or fade out over a bar or a phrase. */
+  /* Filter sweep: glide the music's low-pass to freq over dur seconds,
+     starting at when. 20000 = fully open. */
+  function musicSweep(freq, when, dur) {
+    if (!mus.playing || !mus.lp || !sfx) { return; }
+    var f = mus.lp.frequency, t = Math.max(sfx.ctx.currentTime, when || 0);
+    f.cancelScheduledValues(t); f.setValueAtTime(Math.max(40, f.value), t);
+    f.exponentialRampToValueAtTime(Math.max(40, freq), t + Math.max(0.02, dur));
+  }
+  /* Echo throw: open the delay send for a moment (the echoes ring on). */
+  function musicThrow(amount, when) {
+    if (!mus.playing || !mus.dSend || !sfx) { return; }
+    var g = mus.dSend.gain, t = Math.max(sfx.ctx.currentTime, when || 0);
+    g.cancelScheduledValues(t); g.setValueAtTime(g.value, t);
+    g.linearRampToValueAtTime(amount, t + 0.05); g.setValueAtTime(amount, t + MUSIC_BAR * 0.75);
+    g.linearRampToValueAtTime(0, t + MUSIC_BAR);
+  }
+  /* Epic arrangement. Decided once per phrase line (6 bars, 16 s).
+     - Simple Guitar opens alone. At a random move from 5 to 8 it drops
+       (filtered down and echoed out) and part 2 comes in.
+     - Part 3 joins on the next loop line, so 2 and 3 start their loops
+       together. Part 4 swells in around moves 11-14.
+     - Around move 20 (sooner if the game gets tense) 5 and 6 drop in
+       together, with the filter snapping open and a reverb bloom.
+     - From then on it keeps changing: a new set of parts every 1-2
+       phrases, fuller when the game is tense; now and then a filtered-down
+       "drop" that slams back in full, a breath down to the Simple Guitar or
+       part 2 alone with an echo throw, and full blasts when it's serious. */
+  function musicEpic(S, moveNo, lv) {
+    var ph = 6 * MUSIC_BAR, at = musicNext(S, ph), idx = Math.round((at - mus.t0) / ph);
+    var E = mus.es || (mus.es = { idx: -1, s2: 5 + Math.floor(Math.random() * 4), s4: 11 + Math.floor(Math.random() * 4), in2: -1, in3: -1, in4: -1, late: -1, drop: -99, breath: -99, hold: -1, set: null });
+    if (E.idx === idx) { return; }
+    E.idx = idx;
+    var have = function (k) { return !!MUSIC_FILES[k]; };
+    var open = have("eS") ? "eS" : "e2", now = S.ctx.currentTime, on = [], verb = 0, sweep = null, thr = 0;
+    var tense = lv >= 4 || (mus.dr && mus.dr.heat >= 2);
+    if (puzzleMode) { on = [open]; }
+    else if (E.in2 < 0) {
+      if (moveNo >= E.s2 || !have("eS")) { E.in2 = idx; on = ["e2"]; if (have("eS")) { thr = 0.35; } }
+      else { on = ["eS"]; }
+    } else if (E.late < 0) {
+      on = ["e2"];
+      if (E.in3 < 0 && idx > E.in2 && idx % 2 === 0) { E.in3 = idx; } /* 2 phrases = 1 loop: the next loop line */
+      if (E.in3 >= 0) { on.push("e3"); }
+      if (E.in3 >= 0 && (moveNo >= E.s4 || lv >= 3)) { if (E.in4 < 0) { E.in4 = idx; } on.push("e4"); }
+      if (E.in4 >= 0 && idx > E.in4 && (moveNo >= 20 || (moveNo >= 16 && tense))) {
+        E.late = idx; on = ["e2", "e3", "e4", "e5", "e6"]; verb = 0.55; sweep = "snap";
+      }
+    } else {
+      var r = Math.random();
+      if (E.drop === idx - 1) { on = ["e2", "e3", "e4", "e5", "e6"]; verb = 0.6; sweep = "snap"; E.hold = idx + 1; }
+      else if (E.breath === idx - 1) { on = E.set ? E.set.slice() : ["e2", "e3"]; if (on.length < 2) { on = ["e2", "e3"]; } sweep = "open"; }
+      else if (tense && E.hold < idx) { on = ["e2", "e3", "e4", "e5", "e6"]; verb = 0.45; E.hold = idx + 1 + Math.floor(Math.random() * 2); }
+      else if (E.hold >= idx && E.set) { on = E.set.slice(); }
+      else if (r < 0.13 && E.drop < idx - 4) { E.drop = idx; on = ["e2", "e4"]; sweep = "down"; }
+      else if (r < 0.25 && E.breath < idx - 4) { E.breath = idx; on = [Math.random() < 0.5 && have("eS") ? "eS" : "e2"]; thr = 0.4; }
+      else {
+        var want = Math.max(1, Math.min(5, 2 + Math.round(lv / 2) + (Math.random() < 0.4 ? (Math.random() < 0.5 ? -1 : 1) : 0)));
+        var pool = ["e2", "e3", "e4", "e5", "e6"].sort(function () { return Math.random() - 0.5; });
+        on = pool.slice(0, want);
+        if (on.indexOf("e2") < 0 && on.indexOf("e3") < 0) { on.push(Math.random() < 0.5 ? "e2" : "e3"); }
+        if (Math.random() < 0.2) { thr = 0.3; }
+        E.hold = idx + (Math.random() < 0.5 ? 1 : 0);
+      }
+      E.set = on.slice();
+    }
+    Object.keys(MUSIC_FILES).forEach(function (k) {
+      var g = mus.g[k], want = on.indexOf(k) >= 0;
+      if (!g || (g._want > 0) === want) { return; }
+      if (want) {
+        var swell = sweep !== "snap" && Math.random() < 0.5 && at - ph / 2 > now + 0.1;
+        musicSet(k, true, swell ? at - ph / 2 : Math.max(now, at - 0.04), swell ? ph / 2 : 0.05);
+      } else {
+        musicSet(k, false, Math.max(now, at - 0.04), sweep === "snap" ? 0.08 : Math.random() < 0.5 ? ph / 2 : MUSIC_BAR);
+      }
+    });
+    if (sweep === "down") { musicSweep(20000, at, 0.05); musicSweep(650, at + 0.1, ph - 0.3); }
+    else if (sweep === "snap") { musicSweep(20000, Math.max(now, at - 0.02), 0.06); }
+    else if (sweep === "open") { musicSweep(20000, at, MUSIC_BAR); }
+    if (thr) { musicThrow(thr, Math.max(now, at - MUSIC_BAR)); }
+    if (verb) { musicVerb(verb, at); }
+  }
   function musicGuitar(S, moveNo, lv) {
     var ph = MUSIC_BAR * 3, at = musicNext(S, ph), idx = Math.round((at - mus.t0) / ph), now = S.ctx.currentTime;
     if (puzzleMode) { ["gl", "ga", "ga2", "g7", "g8x", "g9"].forEach(function (k) { musicSet(k, false, now, 1); }); return; }
@@ -5316,6 +5413,7 @@ if (typeof document !== "undefined") {
         musicSet(k, false, Math.max(now, at - 0.04), dropping ? 0.08 : Math.random() < 0.5 ? ph : MUSIC_BAR);
       }
     });
+    if (dropping) { musicSweep(700, at + 0.1, ph - 0.3); } else if (G.drop === idx - 1) { musicSweep(20000, Math.max(now, at - 0.02), 0.06); }
     if (verb) { musicVerb(verb, at); }
   }
   var VERB_AT = { fall: 0.45, sac: 0.55, queen: 0.75, crumble: 0.45, spyre: 0.6, recall: 0.4, raise: 0.5, tide: 0.35 };
@@ -5610,7 +5708,7 @@ if (typeof document !== "undefined") {
   function prefName(p) { return p === "random" ? "Random" : TRACKS[p].name; }
   trackBtn.textContent = "Soundtrack: " + prefName(musicPref);
   trackBtn.addEventListener("click", function () {
-    var ids = ["random", "orchestra", "guitar"], next = ids[(ids.indexOf(musicPref) + 1) % ids.length];
+    var ids = ["random", "orchestra", "guitar", "epic"], next = ids[(ids.indexOf(musicPref) + 1) % ids.length];
     musicPref = next;
     var want = next === "random" ? musicTrack : next; /* Random keeps the current song until the next game */
     if (want !== musicTrack) {
