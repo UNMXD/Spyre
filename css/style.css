@@ -1456,3 +1456,8 @@ body.rewinding #board { filter: saturate(0.55) hue-rotate(-15deg) brightness(1.0
   #pieceCard .pcArt { width: 120px; height: 120px; }
   #pieceCard ul { max-height: none; font-size: 13px; }
 }
+
+/* Portrait pops in, NES style: a few hard steps, no smooth tween. */
+#pieceCard .pcIn { animation: pcIn 0.32s steps(4, end); }
+@keyframes pcIn { 0% { transform: translateX(-24px) scale(0.85); opacity: 0.2; } 100% { transform: none; opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { #pieceCard .pcIn { animation: none; } }

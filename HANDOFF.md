@@ -574,3 +574,5 @@ Artifact: publish_files with every game file (index.html, css, js, assets) in mo
 - Choice popup (word bar): tries above, below, right, left of the tapped square; keeps the first fully on screen (visualViewport) that does not cover the selected piece, then clamps to the screen.
 
 - Piece card: Wall portrait dropped (the Mage replaced it). New stone Gargoyle portrait (no horns: pointed ears, bat wings, glowing eyes, fangs; PX_GARG stone palette). Tapping any piece, enemy included, now shows its card (cardAt); your selected piece wins.
+
+- Portrait animation (Punch-Out style): portraitURL(type,color,{bob,blink,glint}) frames, cached; pxAnimTick every 120 ms: head dips 1 px every 600 ms, blink 240 ms every ~2-4 s (eyes to shade, or dark for visors/wraith), gold/gem glint every ~2.5-5 s. Card portrait pops in with a stepped slide (pcIn). Off with prefers-reduced-motion.

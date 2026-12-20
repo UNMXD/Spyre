@@ -1574,21 +1574,44 @@ if (typeof document !== "undefined") {
   var PIECE_ROLE = { queen: "The objective", highguard: "Tank \u00b7 bodyguard", infantry: "Striker", spear: "Striker", brute: "Bruiser",
     archer: "Ranged control", mage: "Support", wraith: "Control \u00b7 disruptor", gargoyle: "Assassin \u00b7 utility" };
   var pxCache = {};
-  function portraitURL(type, color) {
-    var key = type + color; if (pxCache[key]) { return pxCache[key]; }
+  /* Frames, NES Punch-Out style: the head bobs a pixel (breathing), the
+     eyes blink now and then, and gold or gem pixels glint. */
+  function portraitURL(type, color, fx) {
+    fx = fx || {};
+    var key = type + color + (fx.bob ? "b" : "") + (fx.blink ? "k" : "") + (fx.glint ? "g" : ""); if (pxCache[key]) { return pxCache[key]; }
     var rows = PX_MAP[type === "spear" ? "infantry" : type === "wall" ? "mage" : type] || PX_MAP.infantry, pal = {};
     Object.keys(PX_PAL[color]).forEach(function (k) { pal[k] = PX_PAL[color][k]; });
     if (type === "wraith" && color === "w") { pal.e = "#ffd86a"; }
     if (type === "gargoyle") { Object.keys(PX_GARG[color]).forEach(function (k) { pal[k] = PX_GARG[color][k]; }); }
+    if (fx.blink) { pal.e = (type === "highguard" || type === "infantry" || type === "spear" || type === "wraith") ? pal.o : pal.S; }
+    if (fx.glint) { pal.g = "#fffbe8"; pal.r = "#ffffff"; }
     var cv = document.createElement("canvas"); cv.width = 20; cv.height = 20;
     var x = cv.getContext("2d"), gr = x.createLinearGradient(0, 0, 0, 20);
     gr.addColorStop(0, PX_BG[color][0]); gr.addColorStop(1, PX_BG[color][1]); x.fillStyle = gr; x.fillRect(0, 0, 20, 20);
-    rows.forEach(function (half, y) {
-      var row = half + half.split("").reverse().join("");
+    var full = rows.map(function (half) { return half + half.split("").reverse().join(""); });
+    if (fx.bob) { /* head (top 15 rows) dips a pixel; shoulders stay put */
+      var head = full.slice(0, 15), rest = full.slice(15);
+      full = ["...................."].concat(head).concat(rest.slice(1));
+    }
+    full.forEach(function (row, y) {
       for (var i = 0; i < 20; i++) { var c = pal[row[i]]; if (c) { x.fillStyle = c; x.fillRect(i, y, 1, 1); } }
     });
     return (pxCache[key] = cv.toDataURL());
   }
+  var pxAnim = { t: 0, blinkAt: 18, glintAt: 30, timer: null };
+  function pxAnimTick() {
+    var img = pieceCardEl && pieceCardEl.querySelector(".pcArt img");
+    if (!img || !img.dataset.type || document.hidden) { return; }
+    var A = pxAnim; A.t++;
+    var bob = Math.floor(A.t / 5) % 2 === 1;
+    var blink = A.t >= A.blinkAt && A.t < A.blinkAt + 2;
+    if (A.t >= A.blinkAt + 2) { A.blinkAt = A.t + 14 + Math.floor(Math.random() * 22); }
+    var glint = A.t >= A.glintAt && A.t < A.glintAt + 2;
+    if (A.t >= A.glintAt + 2) { A.glintAt = A.t + 20 + Math.floor(Math.random() * 25); }
+    var src = portraitURL(img.dataset.type, img.dataset.color, { bob: bob, blink: blink, glint: glint });
+    if (img.getAttribute("src") !== src) { img.setAttribute("src", src); }
+  }
+  try { if (!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches)) { pxAnim.timer = setInterval(pxAnimTick, 120); } } catch (e) {}
   var pieceCardEl = document.getElementById("pieceCard"), pieceCardKey = "", cardAt = null;
   function renderPieceCard() {
     if (!pieceCardEl) { return; }
@@ -1602,7 +1625,8 @@ if (typeof document !== "undefined") {
     var g = GUIDE.filter(function (x) { return x[0] === t; })[0];
     var lines = g ? g[1].map(function (l) { return "<li>" + l[0] + "</li>"; }).join("") : "<li>" + (GUIDE_LINE[p.type] || "") + "</li>";
     pieceCardEl.className = p.color === "w" ? "light" : "dark";
-    pieceCardEl.innerHTML = '<div class="pcArt"><img alt="" src="' + portraitURL(p.type, p.color) + '"></div>' +
+    pxAnim.t = 0; pxAnim.blinkAt = 12 + Math.floor(Math.random() * 10);
+    pieceCardEl.innerHTML = '<div class="pcArt pcIn"><img alt="" data-type="' + p.type + '" data-color="' + p.color + '" src="' + portraitURL(p.type, p.color) + '"></div>' +
       '<div class="pcText"><b>' + (NAME[p.type] || p.type) + '</b><small class="pcRole">' + (PIECE_ROLE[p.type] || "") + " \u00b7 " + (p.color === "w" ? "Light army" : "Dark army") + "</small><ul>" + lines + "</ul></div>";
   }
   function render(status, hint) {
