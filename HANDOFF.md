@@ -585,3 +585,6 @@ Artifact: publish_files with every game file (index.html, css, js, assets) in mo
 - Music effects: reverb only. musicSweep and musicThrow are now no-ops (filter and delay off, nodes left in place).
 - Archer portrait is a woman: long hair framing the face, lashes, small mouth (both armies).
 - Gargoyle 8-way drag was discussed and NOT built (Bobby: these changes are enough).
+
+- Choice pop-ups end with a red cancel button (.choiceCancel, data-i -1): closes the pop-up, the piece stays selected.
+- Epic: Simple Guitar replaced with Bobby's fixed export (epic-simple.mp3, -18.4 dB RMS); gain 0.6 -> 0.8 to keep the same starting level.

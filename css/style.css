@@ -1502,3 +1502,9 @@ body.rewinding #board { filter: saturate(0.55) hue-rotate(-15deg) brightness(1.0
 #pieceCard .pcIn { animation: pcIn 0.32s steps(4, end); }
 @keyframes pcIn { 0% { transform: translateX(-24px) scale(0.85); opacity: 0.2; } 100% { transform: none; opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { #pieceCard .pcIn { animation: none; } }
+
+/* Red cancel button at the end of every choice pop-up. */
+#choice button.choiceCancel { background: #c62828; color: #fff; }
+#choice button.choiceCancel:active { background: #8e1b1b; }
+#choice button.choiceCancel .ico { color: #fff; width: 26px; height: 26px; }
+#choice:not(.bar) button.choiceCancel { display: flex; align-items: center; justify-content: center; }

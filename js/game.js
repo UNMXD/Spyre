@@ -2456,7 +2456,7 @@ if (typeof document !== "undefined") {
       if (!choiceEl.hidden) { choiceEl.hidden = true; choiceEl.innerHTML = ""; }
       return;
     }
-    var n = pendingChoice.opts.length, cell = 100 / 9;
+    var n = pendingChoice.opts.length + 1, cell = 100 / 9; /* +1: the red cancel button */
     var r = pendingChoice.r, c = pendingChoice.c;
     var words = !pendingChoice.opts.some(function (o) { return o.select || (o.move && o.move.promote); });
     choiceEl.classList.toggle("bar", words);
@@ -2528,7 +2528,7 @@ if (typeof document !== "undefined") {
       }
       return '<button type="button" data-i="' + i + '" aria-label="' +
         o.label + '">' + inner + "</button>";
-    }).join("");
+    }).join("") + '<button type="button" class="choiceCancel" data-i="-1" aria-label="Cancel"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></span></button>';
     choiceEl.hidden = false;
   }
 
@@ -3364,6 +3364,7 @@ if (typeof document !== "undefined") {
     if (!btn || !pendingChoice) { return; }
     var opt = pendingChoice.opts[Number(btn.getAttribute("data-i"))];
     pendingChoice = null;
+    if (btn.classList.contains("choiceCancel")) { render(); return; } /* close it; your piece stays selected */
     if (!opt) { return; }
     if (opt.move) { doMove(opt.move); return; }
     if (opt.select) { select(opt.select.r, opt.select.c); return; }
@@ -5090,7 +5091,7 @@ if (typeof document !== "undefined") {
        export was silent), part 2 opens instead. Arranged by musicEpic(). */
     epic: { name: "Epic", loop: 1411200 / 44100, bar: 1411200 / 44100 / 12,
       files: { eS: "epic-simple", e2: "epic-2", e3: "epic-3", e4: "epic-4", e5: "epic-5", e6: "epic-6" },
-      gain: { eS: 0.6, e2: 0.9, e3: 0.9, e4: 0.98, e5: 0.98, e6: 1.5 } }, /* +3.5 dB to match the other songs */
+      gain: { eS: 0.8, e2: 0.9, e3: 0.9, e4: 0.98, e5: 0.98, e6: 1.5 } }, /* +3.5 dB to match the other songs */
     /* Guitar (Dec 19): seven parts, each a 40.32 s loop at 125 BPM (84
        beats), exported in sync and normalized, so the gains balance them by
        loudness. bar = 4 beats; the phrase is 12 beats (the "anywhere" riffs
