@@ -2453,7 +2453,7 @@ if (typeof document !== "undefined") {
   }
   function renderChoice() {
     if (!pendingChoice) {
-      if (!choiceEl.hidden) { choiceEl.hidden = true; choiceEl.innerHTML = ""; }
+      if (!choiceEl.hidden) { choiceEl.hidden = true; choiceEl.innerHTML = ""; choiceEl._html = ""; }
       return;
     }
     var n = pendingChoice.opts.length + 1, cell = 100 / 9; /* +1: the red cancel button */
@@ -2503,7 +2503,7 @@ if (typeof document !== "undefined") {
       choiceEl.style.width = (w * cell) + "%";
       choiceEl.style.height = cell + "%";
     }
-    choiceEl.innerHTML = pendingChoice.opts.map(function (o, i) {
+    var chHtml = pendingChoice.opts.map(function (o, i) {
       var inner;
       if (o.select || (o.move && (o.move.promote || o.move.kind === "raise"))) {
         /* Raise the dead shows the real piece, same silhouette as on the board. */
@@ -2529,6 +2529,10 @@ if (typeof document !== "undefined") {
       return '<button type="button" data-i="' + i + '" aria-label="' +
         o.label + '">' + inner + "</button>";
     }).join("") + '<button type="button" class="choiceCancel" data-i="-1" aria-label="Cancel"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></span></button>';
+    /* Only rebuild the buttons when they change. The clock re-renders 4
+       times a second; rebuilding mid-tap swapped the button out from under
+       your finger, so taps were lost and needed a second try. */
+    if (choiceEl._html !== chHtml) { choiceEl.innerHTML = chHtml; choiceEl._html = chHtml; }
     choiceEl.hidden = false;
   }
 
