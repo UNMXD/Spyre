@@ -86,7 +86,7 @@ if (!isMainThread) {
 /* ---------- main: state, training loop, web UI ---------- */
 const STATE_FILE = path.join(__dirname, "state.json");
 const BRAINS = path.join(ROOT, "brains", "trained");
-const defaults = { selfGames: 1200, matchGames: 300, selfDepth: 1, matchDepth: 2, useAllPieces: 30, aggression: 0, openingVariety: 2, cores: Math.max(1, os.cpus().length - 1), autoSync: true, minEdge: 0.53 };
+const defaults = { selfGames: 1200, matchGames: 300, selfDepth: 1, matchDepth: 2, useAllPieces: 30, aggression: 0, openingVariety: 2, learnStep: 0.35, cores: Math.max(1, os.cpus().length - 1), autoSync: true, minEdge: 0.53 };
 let S = { round: 0, history: [], settings: Object.assign({}, defaults) };
 try { S = Object.assign(S, JSON.parse(fs.readFileSync(STATE_FILE, "utf8"))); S.settings = Object.assign({}, defaults, S.settings); } catch (e) {}
 const live = { running: false, stopping: false, phase: "Idle", done: 0, total: 0, log: [], startedAt: null, gamesPlayed: 0 };
@@ -224,7 +224,10 @@ async function repairRepo() {
   if (fs.existsSync(path.join(gd, "MERGE_HEAD"))) { await git(["merge", "--abort"]); }
 }
 async function sync(why) {
-  live.phase = "Syncing to GitHub";
+  const prevPhase = live.phase; live.phase = "Syncing to GitHub";
+  try { return await syncInner(why); } finally { if (live.phase === "Syncing to GitHub") { live.phase = live.running ? prevPhase : "Idle"; } }
+}
+async function syncInner(why) {
   await repairRepo();
   let latest = null;
   try { latest = JSON.parse(fs.readFileSync(path.join(BRAINS, "latest.json"), "utf8")); } catch (e) {}
@@ -262,7 +265,10 @@ async function trainLoop() {
       log("Round " + round + ": " + cfg.selfGames + " self-play games (White " + w + ", Black " + b + ", draws " + d + "), " + X.length + " positions.");
       /* 2. fit */
       live.phase = "Round " + round + ": learning"; live.done = 0; live.total = 1;
-      const Wn = fit(X, y, W0);
+      /* Move only part of the way toward the new fit: big jumps learn noise and
+         lose to the current brain; small steps keep improving round after round. */
+      const Wf = fit(X, y, W0), st = Math.max(0.05, Math.min(1, +cfg.learnStep || 0.35));
+      const Wn = W0.map((v, j) => Math.round((v + st * (Wf[j] - v)) * 100) / 100);
       if (live.stopping) { break; }
       /* 3. test: new brain vs current */
       live.phase = "Round " + round + ": new brain vs current"; live.done = 0; live.total = cfg.matchGames;
@@ -314,6 +320,7 @@ table{width:100%;border-collapse:collapse}td,th{padding:4px 6px;border-bottom:1p
 <label>Test depth<input id="matchDepth" type="number" min="1" max="3"></label>
 <label>CPU cores<input id="cores" type="number" min="1"></label>
 <label>Keep if new wins at least<input id="minEdge" type="number" step="0.01"></label>
+<label>Learning step (0.05-1)<input id="learnStep" type="number" step="0.05" min="0.05" max="1"></label>
 <label>Auto-sync to GitHub<input id="autoSync" type="checkbox" style="width:auto;margin-top:8px"></label>
 </div>
 <div style="margin-top:14px;border-top:1px solid #2b2218;padding-top:12px"><b>Play style</b> <span class="sub">(the game's computer plays this way too)</span>
@@ -327,7 +334,7 @@ table{width:100%;border-collapse:collapse}td,th{padding:4px 6px;border-bottom:1p
 <div class="card"><b>Rounds</b><table id="hist"><tr><th>Round</th><th>New</th><th>Current</th><th>Draws</th><th>Win %</th><th></th></tr></table></div>
 <div class="card"><b>Log</b><pre id="log"></pre></div>
 <script>
-const $=id=>document.getElementById(id);const F=["selfGames","matchGames","selfDepth","matchDepth","cores","minEdge","useAllPieces","aggression","openingVariety"];
+const $=id=>document.getElementById(id);const F=["selfGames","matchGames","selfDepth","matchDepth","cores","minEdge","learnStep","useAllPieces","aggression","openingVariety"];
 async function api(p,b){const r=await fetch(p,{method:b?"POST":"GET",headers:{"Content-Type":"application/json"},body:b?JSON.stringify(b):undefined});return r.json();}
 let loaded=false;
 async function tick(){const s=await api("/state");$("phase").textContent=s.phase;

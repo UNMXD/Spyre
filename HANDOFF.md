@@ -633,3 +633,5 @@ Artifact: publish_files with every game file (index.html, css, js, assets) in mo
 
 ## Board skin: Frozen (Dec 20)
 - Menu row #skinBtn "Board: Classic/Frozen" (localStorage spyre_skin). body.skin-frozen restyles every square state in ice (frost + cracks + glint, edge stripes, last/selected, stone tiles; corners stay black). #snowFx canvas on the board: 70 flakes, requestAnimationFrame, skips work while the page is hidden, off with prefers-reduced-motion. Cosmetic only; candidate for a $1 skin.
+
+- Trainer: rounds 4-8 were rejected (plateau). Added Learning step (default 0.35): new brain = current + step x (fit - current) instead of jumping all the way to the fit, so it improves in small steps instead of learning noise. Fixed the phase label sticking on "Syncing to GitHub" after Sync now.
