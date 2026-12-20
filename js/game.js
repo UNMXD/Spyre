@@ -593,8 +593,10 @@ if (typeof document !== "undefined") {
   /* After the collapse each side gets 5 minutes, clock or no clock. */
   /* Built-in clock: 10 minutes each for the first 20 moves, then 5 minutes
      each (+3 s a move) from the collapse. */
-  var timedMode = true; try { timedMode = localStorage.getItem("spyre_timed") !== "0"; } catch (e) {}
-  var START_CLOCK_MIN = 10, END_CLOCK_MIN = 5, END_CLOCK_INC = 3000, endClock = false, clockHoldUntil = 0;
+  /* Two timed modes: 10 | 5+3 (data-timed 1) and 10 | 10+3 (data-timed 2). */
+  var timedMode = true, END_CLOCK_MIN = 5;
+  try { var st0 = localStorage.getItem("spyre_timed"); timedMode = st0 !== "0"; END_CLOCK_MIN = st0 === "2" ? 10 : 5; } catch (e) {}
+  var START_CLOCK_MIN = 10, END_CLOCK_INC = 3000, endClock = false, clockHoldUntil = 0;
   function startEndClock(holdMs) {
     if (clockMins || !timedMode) { return; }
     endClock = true;
@@ -3131,7 +3133,7 @@ if (typeof document !== "undefined") {
     if (!fl) { fl = document.createElement("div"); fl.id = "igniteFlash"; document.body.appendChild(fl); }
     fl.classList.remove("go"); void fl.offsetWidth; fl.classList.add("go");
     if (!winnerOf(board)) {
-      setTimeout(function () { callout("spyre", "Cast the Empress into the Spyre!", timedMode && !clockMins ? "The war begins. 5 minutes each, +3s a move." : "The war begins."); }, 700);
+      setTimeout(function () { callout("spyre", "Cast the Empress into the Spyre!", timedMode && !clockMins ? "The war begins. " + END_CLOCK_MIN + " minutes each, +3s a move." : "The war begins."); }, 700);
     }
     setTimeout(function () { pillarKick(); if (pillarEl) { pillarEl.classList.remove("rise"); void pillarEl.offsetWidth; pillarEl.classList.add("rise"); } }, 0);
     var pf = document.getElementById("pyreFx");
@@ -3749,7 +3751,7 @@ if (typeof document !== "undefined") {
          but only start the game once. */
       if (!online.names) { online.names = { w: online.name, b: String(m.name || "Guest").slice(0, 16) }; }
       if (m.army && typeof m.army === "object") { online.oppArmy = cleanArmy(m.army); }
-      onlineSend({ t: "start", formation: FORMATION_ID, names: online.names, army: myArmyNames(), timed: timedMode });
+      onlineSend({ t: "start", formation: FORMATION_ID, names: online.names, army: myArmyNames(), timed: timedMode, endMin: END_CLOCK_MIN });
       if (!online.ready) { beginOnlineGame(online.names); }
     } else if (m.t === "start" && online.role === "guest") {
       if (online.ready) { return; }
@@ -3757,9 +3759,9 @@ if (typeof document !== "undefined") {
       setFormation(m.formation);
       if (m.army && typeof m.army === "object") { online.oppArmy = cleanArmy(m.army); }
       /* The host's room decides the clock. */
-      if (typeof m.timed === "boolean") { timedMode = m.timed; if (window.paintModes) { window.paintModes(); } }
+      if (typeof m.timed === "boolean") { timedMode = m.timed; if (m.endMin === 10 || m.endMin === 5) { END_CLOCK_MIN = m.endMin; } if (window.paintModes) { window.paintModes(); } }
       beginOnlineGame(m.names);
-      chatAdd("", timedMode ? "Timed game: 10 minutes each, then 5 + 3 s a move after the collapse." : "Untimed game.");
+      chatAdd("", timedMode ? "Timed game: 10 minutes each, then " + END_CLOCK_MIN + " + 3 s a move after the collapse." : "Untimed game.");
     } else if (m.t === "move" && online.ready) {
       var list = playableMoves(board, turn, seen);
       if (m.ply !== ply || !list[m.i]) { render("Out of sync", "The boards don't match. Start a new game."); return; }
@@ -4355,11 +4357,13 @@ if (typeof document !== "undefined") {
   var musicResume = false;
   (function () {
     var boxes = [document.getElementById("tsMode"), document.getElementById("onMode")];
-    function paint() { boxes.forEach(function (box) { box.querySelectorAll("button").forEach(function (b) { b.classList.toggle("on", (b.getAttribute("data-timed") === "1") === timedMode); }); }); }
+    function cur() { return !timedMode ? "0" : END_CLOCK_MIN === 10 ? "2" : "1"; }
+    function paint() { boxes.forEach(function (box) { box.querySelectorAll("button").forEach(function (b) { b.classList.toggle("on", b.getAttribute("data-timed") === cur()); }); }); }
     boxes.forEach(function (box) { box.addEventListener("click", function (e) {
       var b = e.target.closest("button"); if (!b) { return; }
-      timedMode = b.getAttribute("data-timed") === "1";
-      try { localStorage.setItem("spyre_timed", timedMode ? "1" : "0"); } catch (err) {}
+      var v = b.getAttribute("data-timed");
+      timedMode = v !== "0"; if (timedMode) { END_CLOCK_MIN = v === "2" ? 10 : 5; }
+      try { localStorage.setItem("spyre_timed", v); } catch (err) {}
       paint();
     }); });
     window.paintModes = paint;

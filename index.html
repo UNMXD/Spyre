@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=overlays-content">
-<link rel="stylesheet" href="css/style.css?v=12201546">
+<link rel="stylesheet" href="css/style.css?v=12201547">
 <meta name="color-scheme" content="light">
 <title>Spyre</title>
 <meta name="theme-color" content="#000000">
@@ -95,7 +95,8 @@
   <div id="tsMenu">
     <button type="button" id="titleCpu" class="tsPlay" aria-label="Play against the computer"><span>Play</span></button>
     <div id="tsMode" role="group" aria-label="Clock">
-      <button type="button" data-timed="1">Timed <small>10 | 5+3</small></button>
+      <button type="button" data-timed="1">10 | 5+3</button>
+      <button type="button" data-timed="2">10 | 10+3</button>
       <button type="button" data-timed="0">Untimed</button>
     </div>
     <div id="tsDiff" class="tsToggle" role="group" aria-label="Computer">
@@ -123,7 +124,8 @@
   <label>Your name <input id="onName" maxlength="16" autocomplete="off" placeholder="Your name"></label>
   <div id="onPick">
     <div id="onMode" role="group" aria-label="Clock for your room">
-      <button type="button" data-timed="1">Timed <small>10 | 5+3</small></button>
+      <button type="button" data-timed="1">10 | 5+3</button>
+      <button type="button" data-timed="2">10 | 10+3</button>
       <button type="button" data-timed="0">Untimed</button>
     </div>
     <button type="button" id="onCreate">Create a room</button>
@@ -236,6 +238,7 @@
       <ul><li>After 20 moves each, the glowing outer edge falls away and the Spyre lights up.</li></ul></details>
     <details class="hx-card c-clock"><summary><span class="hx-ic">&#9719;</span>The clock</summary>
       <ul><li><b>10 | 5+3:</b> 10 minutes each, then 5 after the collapse, +3 seconds a move.</li>
+      <li><b>10 | 10+3:</b> 10 minutes each, then 10 after the collapse, +3 seconds a move.</li>
       <li>Or pick <b>Untimed</b> on the title screen.</li></ul></details>
     <details class="hx-card c-end"><summary><span class="hx-ic">&#9873;</span>Other ways it ends</summary>
       <ul><li>No legal move? Your Empress leaps and you lose.</li>
@@ -243,7 +246,7 @@
       <li>Neither side can? Draw.</li></ul></details>
   </div>
 </div>
-<script src="js/engine.js?v=12201546"></script>
-<script src="js/game.js?v=12201546"></script>
+<script src="js/engine.js?v=12201547"></script>
+<script src="js/game.js?v=12201547"></script>
 </body>
 </html>
