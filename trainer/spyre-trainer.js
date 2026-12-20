@@ -163,8 +163,19 @@ function writeBrain(W, round, match) {
   } catch (e) {}
 }
 
+/* Find git: on PATH, or (Windows) the copy bundled with GitHub Desktop. */
+let GIT = "git";
+(function findGit() {
+  try { require("child_process").execFileSync("git", ["--version"], { stdio: "ignore" }); return; } catch (e) {}
+  if (process.platform !== "win32") { return; }
+  try {
+    const base = path.join(process.env.LOCALAPPDATA || "", "GitHubDesktop");
+    const apps = fs.readdirSync(base).filter(d => /^app-/.test(d)).sort().reverse();
+    for (const a of apps) { const g = path.join(base, a, "resources", "app", "git", "cmd", "git.exe"); if (fs.existsSync(g)) { GIT = g; return; } }
+  } catch (e) {}
+})();
 function git(args) {
-  return new Promise(res => execFile("git", ["-C", ROOT].concat(args), { timeout: 120000 }, (err, out, errOut) => res({ ok: !err, out: (out || "") + (errOut || "") })));
+  return new Promise(res => execFile(GIT, ["-C", ROOT].concat(args), { timeout: 120000 }, (err, out, errOut) => res({ ok: !err, out: (out || "") + (errOut || "") })));
 }
 async function sync(why) {
   live.phase = "Syncing to GitHub";
