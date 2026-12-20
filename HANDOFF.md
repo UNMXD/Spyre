@@ -588,3 +588,5 @@ Artifact: publish_files with every game file (index.html, css, js, assets) in mo
 
 - Choice pop-ups end with a red cancel button (.choiceCancel, data-i -1): closes the pop-up, the piece stays selected.
 - Epic: Simple Guitar replaced with Bobby's fixed export (epic-simple.mp3, -18.4 dB RMS); gain 0.6 -> 0.8 to keep the same starting level.
+
+- Epic: part 2 now takes over from Simple Guitar at move 3 (was 8), still on the next loop line with a clean cut.

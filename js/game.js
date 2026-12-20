@@ -5389,7 +5389,7 @@ if (typeof document !== "undefined") {
     g.linearRampToValueAtTime(0, t + MUSIC_BAR);
   }
   /* Epic arrangement. Decided once per phrase line (6 bars, 16 s).
-     - Simple Guitar opens alone, up to move 8 (Dec 20: slower build). Then it drops
+     - Simple Guitar opens alone, up to move 3 (Dec 20). Then it drops
        (filtered down and echoed out) and part 2 comes in.
      - Part 3 joins on the next loop line, so 2 and 3 start their loops
        together. Part 4 swells in around moves 11-14.
@@ -5401,7 +5401,7 @@ if (typeof document !== "undefined") {
        part 2 alone with an echo throw, and full blasts when it's serious. */
   function musicEpic(S, moveNo, lv) {
     var ph = 6 * MUSIC_BAR, at = musicNext(S, ph), idx = Math.round((at - mus.t0) / ph);
-    var E = mus.es || (mus.es = { idx: -1, s2: 8, s4: 14 + Math.floor(Math.random() * 4), in2: -1, in3: -1, in4: -1, late: -1, drop: -99, breath: -99, hold: -1, set: null });
+    var E = mus.es || (mus.es = { idx: -1, s2: 3, s4: 14 + Math.floor(Math.random() * 4), in2: -1, in3: -1, in4: -1, late: -1, drop: -99, breath: -99, hold: -1, set: null });
     if (E.idx === idx) { return; }
     E.idx = idx;
     var have = function (k) { return !!MUSIC_FILES[k]; };
