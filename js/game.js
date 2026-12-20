@@ -5389,7 +5389,7 @@ if (typeof document !== "undefined") {
     g.linearRampToValueAtTime(0, t + MUSIC_BAR);
   }
   /* Epic arrangement. Decided once per phrase line (6 bars, 16 s).
-     - Simple Guitar opens alone, up to move 3 (Dec 20). Then it drops
+     - Simple Guitar plays its 32 s loop once, alone. Then it stops
        (filtered down and echoed out) and part 2 comes in.
      - Part 3 joins on the next loop line, so 2 and 3 start their loops
        together. Part 4 swells in around moves 11-14.
@@ -5410,7 +5410,7 @@ if (typeof document !== "undefined") {
     if (puzzleMode) { on = [open]; }
     else if (E.in2 < 0) {
       /* Simple Guitar finishes its loop, then 2 starts on the loop line: a clean hand-off, never both. */
-      if ((moveNo >= E.s2 && idx % 2 === 0) || !have("eS")) { E.in2 = idx; on = ["e2"]; }
+      if ((idx >= 2 && idx % 2 === 0) || !have("eS")) /* Simple Guitar plays its loop once, then 2 takes over */ { E.in2 = idx; on = ["e2"]; }
       else { on = ["eS"]; }
     } else if (E.late < 0) {
       on = ["e2"];

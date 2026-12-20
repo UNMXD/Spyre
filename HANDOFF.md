@@ -590,3 +590,5 @@ Artifact: publish_files with every game file (index.html, css, js, assets) in mo
 - Epic: Simple Guitar replaced with Bobby's fixed export (epic-simple.mp3, -18.4 dB RMS); gain 0.6 -> 0.8 to keep the same starting level.
 
 - Epic: part 2 now takes over from Simple Guitar at move 3 (was 8), still on the next loop line with a clean cut.
+
+- Epic: Simple Guitar plays its 32 s loop once, then part 2 takes over on the next loop line (idx 2), whatever the move count. Clean cut, never both.
