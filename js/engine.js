@@ -776,7 +776,7 @@ var STYLE_DEV = 34, STYLE_AGGR = 35;
 var ARCHER_HITS_ARCHER = true;
 var OPENING_BOOK = {}; /* old book was for the previous front rank */
 var OPENING_BOOK_OLD = {"6,6,5,5": [["2,6,4,6", "move"], ["2,4,3,5", "move"], ["1,3,2,3", "swap"]], "7,1,8,1": [["1,7,6,2", "shoot"], ["1,3,2,2", "swap"], ["1,5,2,6", "swap"]], "7,3,8,2": [["2,7,3,7", "move"], ["1,3,1,4", "swap"], ["1,5,2,6", "push"]]};
-var EVAL_W = [482.17,  329.17,  478.37,  0,  69.42,  413.03,  13.21,  42.67,  -51.12,  119.28,  -240.23,  -791.29,  43.87,  55.33,  482.33,  226.18,  389.2,  308.55,  0.51,  1.6,  32.39,  186.56,  1141.45,  -170.15,  131.17,  -873.81,  622.11,  283.82,  -149.92,  -20.57,  48.51,  -58.49,  -350.87,  36.3,  60,  20]; /* built-in brain: round 6, 1,500 self-play games on today's rules (Dec 16). Beat round 4 69-27 (4 draws) at depth 2. */
+var EVAL_W = [478.32,  356.04,  394.78,  0,  188.31,  519.71,  2.32,  46.37,  14.41,  86.46,  -293.41,  -1014.1,  48.89,  82.34,  437.79,  268.59,  366.06,  290.92,  0.47,  1.6,  31.84,  146.32,  1092.75,  -127.13,  92.4,  -942.51,  555.99,  451.51,  -121.69,  -46.39,  73.99,  -88.9,  -503.21,  40.1,  32,  12]; /* built-in brain: round 6, 1,500 self-play games on today's rules (Dec 16). Beat round 4 69-27 (4 draws) at depth 2. */
 var FEAT_TYPES = ["archer", "gargoyle", "highguard", "spear", "wall", "infantry"];
 function simFeatures(board) {
   var f = new Array(FEAT_N).fill(0), wq = null, bq = null, pieces = [];
