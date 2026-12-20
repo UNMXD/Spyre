@@ -62,7 +62,7 @@ if (!isMainThread) {
       if (job.kind === "self") {
         const X = [], y = []; let w = 0, b = 0, d = 0;
         for (let g = 0; g < job.n; g++) {
-          const r = playGame(E, { w: job.W, b: job.W }, { depth: job.depth, window: 3, randomPlies: 2, record: true });
+          const r = playGame(E, { w: job.W, b: job.W }, { depth: job.depth, window: 3, randomPlies: job.rnd, record: true });
           if (r.res === "d") { d++; continue; }
           if (r.res === "w") { w++; } else { b++; }
           r.rows.forEach(f => { X.push(f); y.push(r.res === "b" ? 1 : 0); });
@@ -73,7 +73,7 @@ if (!isMainThread) {
         for (let g = 0; g < job.n; g++) {
           const newColor = (job.offset + g) % 2 ? "w" : "b";
           const W = newColor === "w" ? { w: job.Wnew, b: job.Wold } : { w: job.Wold, b: job.Wnew };
-          const r = playGame(E, W, { depth: job.depth, window: 4, randomPlies: 2, record: false });
+          const r = playGame(E, W, { depth: job.depth, window: 4, randomPlies: job.rnd, record: false });
           if (r.res === "d") { dr++; } else if (r.res === newColor) { nw++; } else { ow++; }
         }
         parentPort.postMessage({ ok: true, newWins: nw, oldWins: ow, draws: dr });
@@ -86,7 +86,7 @@ if (!isMainThread) {
 /* ---------- main: state, training loop, web UI ---------- */
 const STATE_FILE = path.join(__dirname, "state.json");
 const BRAINS = path.join(ROOT, "brains", "trained");
-const defaults = { selfGames: 1200, matchGames: 300, selfDepth: 1, matchDepth: 2, cores: Math.max(1, os.cpus().length - 1), autoSync: true, minEdge: 0.53 };
+const defaults = { selfGames: 1200, matchGames: 300, selfDepth: 1, matchDepth: 2, useAllPieces: 30, aggression: 0, openingVariety: 2, cores: Math.max(1, os.cpus().length - 1), autoSync: true, minEdge: 0.53 };
 let S = { round: 0, history: [], settings: Object.assign({}, defaults) };
 try { S = Object.assign(S, JSON.parse(fs.readFileSync(STATE_FILE, "utf8"))); S.settings = Object.assign({}, defaults, S.settings); } catch (e) {}
 const live = { running: false, stopping: false, phase: "Idle", done: 0, total: 0, log: [], startedAt: null, gamesPlayed: 0 };
@@ -94,6 +94,21 @@ function log(msg) { const line = new Date().toLocaleTimeString() + "  " + msg; l
 function save() { fs.writeFileSync(STATE_FILE, JSON.stringify(S, null, 2)); }
 
 function currentWeights() { const E = loadEngine(); return Array.from(E.EVAL_W); }
+/* Piece values: what the current brain thinks one of each piece is worth
+   on the board (its material weight; position bonuses come on top). */
+const PIECE_SLOTS = [["Gargoyle", 1], ["Templar", 2], ["Vanguard", 5], ["Archer", 0], ["Brute", 26], ["Wraith", 27], ["Mage", 4]];
+let pvCache = { mtime: 0, list: [] }, pvStart = null;
+function pieceValues() {
+  try {
+    const mt = fs.statSync(ENGINE).mtimeMs;
+    if (mt !== pvCache.mtime) {
+      const W = currentWeights();
+      pvCache = { mtime: mt, list: PIECE_SLOTS.map(([n, i]) => ({ name: n, value: Math.round(W[i] || 0) })).sort((a, b) => b.value - a.value) };
+      if (!pvStart) { pvStart = {}; pvCache.list.forEach(p => { pvStart[p.name] = p.value; }); }
+    }
+  } catch (e) {}
+  return pvCache.list.map(p => Object.assign({ start: pvStart ? pvStart[p.name] : p.value }, p));
+}
 
 /* Worker pool: jobs are split into small batches so Stop is quick. */
 let pool = [];
@@ -128,7 +143,7 @@ function fit(X, y, W0) {
   for (let j = 0; j < m; j++) { mean[j] /= n; }
   for (const r of X) { for (let j = 0; j < m; j++) { const d = r[j] - mean[j]; sd[j] += d * d; } }
   for (let j = 0; j < m; j++) { sd[j] = Math.sqrt(sd[j] / n) || 1; }
-  const use = Array.from(sd, (v, j) => v > 1e-9 && j !== 19); /* 19 = the collapse-doom term, hand-tuned: keep it */
+  const use = Array.from(sd, (v, j) => v > 1e-9 && j !== 19 && j < 34); /* 19 = collapse doom (hand-tuned); 34+ = your style settings: kept as set */
   const sig = s => 1 / (1 + Math.exp(-s));
   /* old eval's scale: best k for k * (X . W0) */
   const E0 = X.map(r => { let s = 0; for (let j = 0; j < m; j++) { s += r[j] * W0[j]; } return s; });
@@ -152,9 +167,21 @@ function writeBrain(W, round, match) {
   const brain = { round: round, date: new Date().toISOString(), weights: W, match: match };
   fs.writeFileSync(path.join(BRAINS, "round-" + round + ".json"), JSON.stringify(brain, null, 1));
   fs.writeFileSync(path.join(BRAINS, "latest.json"), JSON.stringify(brain, null, 1));
+  applyBrainToEngine(W);
+  stampIndex();
+}
+/* Put learned weights into js/engine.js as it is now: only the learned
+   slots (0-33) change; newer features and your style (34+) are kept. */
+function applyBrainToEngine(W) {
   let src = fs.readFileSync(ENGINE, "utf8");
-  src = src.replace(/var EVAL_W = \[[^\]]*\];/, "var EVAL_W = [" + W.join(",  ") + "];");
+  const m = src.match(/var EVAL_W = \[([^\]]*)\];/); if (!m) { return; }
+  const cur = m[1].split(",").map(v => +v);
+  const out = cur.map((v, i) => (i < 34 && i < W.length && i !== 19) ? W[i] : v);
+  if (out.length >= 36) { out[34] = Math.round(S.settings.useAllPieces * 0.8); out[35] = Math.round(S.settings.aggression * 0.8); }
+  src = src.replace(m[0], "var EVAL_W = [" + out.join(",  ") + "];");
   fs.writeFileSync(ENGINE, src);
+}
+function stampIndex() {
   const idx = path.join(ROOT, "index.html");
   try {
     const d = new Date(), pad = x => String(x).padStart(2, "0");
@@ -174,31 +201,60 @@ let GIT = "git";
     for (const a of apps) { const g = path.join(base, a, "resources", "app", "git", "cmd", "git.exe"); if (fs.existsSync(g)) { GIT = g; return; } }
   } catch (e) {}
 })();
+/* Your style settings live in the brain itself (weights 34 and 35), so the
+   game's computer plays that way too. Slider 0-100 -> weight 0-80. */
+function applyStyle() {
+  const W = currentWeights(); if (W.length < 36) { return; }
+  const dev = Math.round(S.settings.useAllPieces * 0.8), agg = Math.round(S.settings.aggression * 0.8);
+  if (W[34] === dev && W[35] === agg) { return; }
+  W[34] = dev; W[35] = agg;
+  let src = fs.readFileSync(ENGINE, "utf8");
+  src = src.replace(/var EVAL_W = \[[^\]]*\];/, "var EVAL_W = [" + W.join(",  ") + "];");
+  fs.writeFileSync(ENGINE, src);
+  log("Style set: use all pieces " + S.settings.useAllPieces + ", aggression " + S.settings.aggression + " (applies from the next round; synced with the next kept brain, or Sync now).");
+}
 function git(args) {
   return new Promise(res => execFile(GIT, ["-C", ROOT].concat(args), { timeout: 120000 }, (err, out, errOut) => res({ ok: !err, out: (out || "") + (errOut || "") })));
 }
+/* Sync never leaves the repo broken: if GitHub has newer game files, it
+   takes them and re-applies the latest kept brain on top, then pushes. */
+async function repairRepo() {
+  const gd = path.join(ROOT, ".git");
+  if (fs.existsSync(path.join(gd, "rebase-merge")) || fs.existsSync(path.join(gd, "rebase-apply"))) { await git(["rebase", "--abort"]); log("Repaired an unfinished sync."); }
+  if (fs.existsSync(path.join(gd, "MERGE_HEAD"))) { await git(["merge", "--abort"]); }
+}
 async function sync(why) {
   live.phase = "Syncing to GitHub";
-  let r = await git(["add", "js/engine.js", "index.html", "brains/trained"]);
+  await repairRepo();
+  let latest = null;
+  try { latest = JSON.parse(fs.readFileSync(path.join(BRAINS, "latest.json"), "utf8")); } catch (e) {}
+  let r = await git(["fetch", "origin"]);
+  if (!r.ok) { log("Sync: can't reach GitHub right now (offline?). Will try again with the next kept brain."); return false; }
+  const keep = {};
+  try { fs.readdirSync(BRAINS).forEach(f => { keep[f] = fs.readFileSync(path.join(BRAINS, f)); }); } catch (e) {}
+  r = await git(["reset", "--hard", "origin/main"]);
+  if (!r.ok) { log("Sync: couldn't update from GitHub: " + r.out.trim().slice(0, 300)); return false; }
+  fs.mkdirSync(BRAINS, { recursive: true });
+  Object.keys(keep).forEach(f => fs.writeFileSync(path.join(BRAINS, f), keep[f]));
+  if (latest && Array.isArray(latest.weights)) { applyBrainToEngine(latest.weights); stampIndex(); } else { applyStyle(); }
+  await git(["add", "js/engine.js", "index.html", "brains/trained"]);
   r = await git(["commit", "-m", why || "Trainer: new brain"]);
   if (!r.ok && !/nothing to commit/.test(r.out)) { log("Sync: commit failed: " + r.out.trim().slice(0, 300)); return false; }
-  r = await git(["pull", "--rebase", "--autostash"]);
-  if (!r.ok) { log("Sync: pull failed (resolve in Git, then Sync now): " + r.out.trim().slice(0, 300)); return false; }
-  r = await git(["push"]);
-  if (!r.ok) { log("Sync: push failed (check you're signed in to GitHub): " + r.out.trim().slice(0, 300)); return false; }
+  r = await git(["push", "origin", "HEAD:main"]);
+  if (!r.ok) { log("Sync: push failed (check you're signed in to GitHub in GitHub Desktop): " + r.out.trim().slice(0, 300)); return false; }
   log("Synced to GitHub."); return true;
 }
 
 async function trainLoop() {
   live.running = true; live.stopping = false; live.startedAt = Date.now();
-  const cfg = S.settings; ensurePool(cfg.cores);
+  const cfg = S.settings; ensurePool(cfg.cores); await repairRepo(); applyStyle();
   log("Training started on " + cfg.cores + " cores.");
   try {
     while (!live.stopping) {
       const round = S.round + 1, W0 = currentWeights();
       /* 1. self-play */
       live.phase = "Round " + round + ": self-play"; live.done = 0; live.total = cfg.selfGames;
-      const sj = batches(cfg.selfGames, 10).map(n => ({ kind: "self", n: n, depth: cfg.selfDepth, W: W0 }));
+      const sj = batches(cfg.selfGames, 10).map(n => ({ kind: "self", n: n, depth: cfg.selfDepth, W: W0, rnd: cfg.openingVariety }));
       const sr = await runJobs(sj, (job) => { live.done += job.n; live.gamesPlayed += job.n; });
       if (live.stopping) { break; }
       const X = [], y = []; let w = 0, b = 0, d = 0;
@@ -211,7 +267,7 @@ async function trainLoop() {
       /* 3. test: new brain vs current */
       live.phase = "Round " + round + ": new brain vs current"; live.done = 0; live.total = cfg.matchGames;
       let off = 0;
-      const mj = batches(cfg.matchGames, 4).map(n => { const j = { kind: "match", n: n, depth: cfg.matchDepth, Wnew: Wn, Wold: W0, offset: off }; off += n; return j; });
+      const mj = batches(cfg.matchGames, 4).map(n => { const j = { kind: "match", n: n, depth: cfg.matchDepth, Wnew: Wn, Wold: W0, offset: off, rnd: cfg.openingVariety }; off += n; return j; });
       const mr = await runJobs(mj, (job) => { live.done += job.n; live.gamesPlayed += job.n; });
       if (live.stopping) { break; }
       let nw = 0, ow = 0, dr = 0; mr.forEach(m => { nw += m.newWins; ow += m.oldWins; dr += m.draws; });
@@ -259,11 +315,19 @@ table{width:100%;border-collapse:collapse}td,th{padding:4px 6px;border-bottom:1p
 <label>CPU cores<input id="cores" type="number" min="1"></label>
 <label>Keep if new wins at least<input id="minEdge" type="number" step="0.01"></label>
 <label>Auto-sync to GitHub<input id="autoSync" type="checkbox" style="width:auto;margin-top:8px"></label>
-</div><div style="margin-top:10px"><button id="saveCfg" class="alt">Save settings</button></div></div>
+</div>
+<div style="margin-top:14px;border-top:1px solid #2b2218;padding-top:12px"><b>Play style</b> <span class="sub">(the game's computer plays this way too)</span>
+<div class="row" style="margin-top:8px">
+<label>Use all pieces (0-100)<input id="useAllPieces" type="number" min="0" max="100"></label>
+<label>Aggression (0-100)<input id="aggression" type="number" min="0" max="100"></label>
+<label>Opening variety (random first moves)<input id="openingVariety" type="number" min="0" max="8"></label>
+</div><div class="sub" style="margin-top:6px">Use all pieces rewards bringing pieces out of their home rows instead of attacking with one or two. Aggression rewards crowding the enemy Empress. Opening variety makes training games start differently so it learns more positions.</div></div>
+<div style="margin-top:10px"><button id="saveCfg" class="alt">Save settings</button></div></div>
+<div class="card"><b>Strongest pieces</b> <span class="sub">(what the current brain thinks one of each is worth; updates when a brain is kept)</span><div id="pv" style="margin-top:8px"></div></div>
 <div class="card"><b>Rounds</b><table id="hist"><tr><th>Round</th><th>New</th><th>Current</th><th>Draws</th><th>Win %</th><th></th></tr></table></div>
 <div class="card"><b>Log</b><pre id="log"></pre></div>
 <script>
-const $=id=>document.getElementById(id);const F=["selfGames","matchGames","selfDepth","matchDepth","cores","minEdge"];
+const $=id=>document.getElementById(id);const F=["selfGames","matchGames","selfDepth","matchDepth","cores","minEdge","useAllPieces","aggression","openingVariety"];
 async function api(p,b){const r=await fetch(p,{method:b?"POST":"GET",headers:{"Content-Type":"application/json"},body:b?JSON.stringify(b):undefined});return r.json();}
 let loaded=false;
 async function tick(){const s=await api("/state");$("phase").textContent=s.phase;
@@ -272,7 +336,9 @@ $("meta").textContent=(s.total?s.done+" / "+s.total+" · ":"")+"Rounds done: "+s
 $("go").disabled=s.running;$("stop").disabled=!s.running;
 if(!loaded){F.forEach(k=>$(k).value=s.settings[k]);$("autoSync").checked=s.settings.autoSync;loaded=true;}
 $("hist").innerHTML="<tr><th>Round</th><th>New</th><th>Current</th><th>Draws</th><th>Win %</th><th></th></tr>"+s.history.slice().reverse().map(h=>"<tr><td>"+h.round+"</td><td>"+h.newWins+"</td><td>"+h.oldWins+"</td><td>"+h.draws+"</td><td>"+h.share+"%</td><td class='"+(h.kept?"k'>kept":"r'>rejected")+"</td></tr>").join("");
-$("log").textContent=s.log.join("\\n");}
+$("log").textContent=s.log.join("\\n");
+const mx=Math.max(1,...s.pieces.map(p=>Math.abs(p.value)));
+$("pv").innerHTML=s.pieces.map((p,i)=>{const d=p.value-p.start;return "<div style='display:flex;align-items:center;gap:10px;margin:3px 0'><span style='width:22px;color:#9a8f82'>"+(i+1)+".</span><span style='width:90px'>"+p.name+"</span><span style='flex:1;background:#2b2218;height:12px;border-radius:6px;overflow:hidden'><i style='display:block;height:100%;width:"+Math.max(2,Math.round(100*Math.max(0,p.value)/mx))+"%;background:"+(p.value<0?"#b98a7a":"#d9a531")+"'></i></span><span style='width:60px;text-align:right'>"+p.value+"</span><span style='width:70px;color:"+(d>0?"#7fd18a":d<0?"#b98a7a":"#6a6058")+"'>"+(d?((d>0?"+":"")+d):"")+"</span></div>";}).join("");}
 $("go").onclick=()=>api("/start",{});$("stop").onclick=()=>api("/stop",{});$("sync").onclick=()=>api("/sync",{});
 $("saveCfg").onclick=()=>{const b={};F.forEach(k=>b[k]=+$(k).value);b.autoSync=$("autoSync").checked;api("/settings",b);};
 tick();setInterval(tick,1000);
@@ -285,13 +351,13 @@ http.createServer((req, res) => {
   req.on("end", () => {
     const send = (o) => { res.writeHead(200, { "Content-Type": "application/json" }); res.end(JSON.stringify(o)); };
     if (req.url === "/" || req.url === "/index.html") { res.writeHead(200, { "Content-Type": "text/html" }); res.end(PAGE); return; }
-    if (req.url === "/state") { send(Object.assign({}, live, { round: S.round, history: S.history, settings: S.settings })); return; }
+    if (req.url === "/state") { send(Object.assign({}, live, { round: S.round, history: S.history, settings: S.settings, pieces: pieceValues() })); return; }
     if (req.method !== "POST") { res.writeHead(404); res.end(); return; }
     if (req.url === "/start") { if (!live.running) { trainLoop(); } send({ ok: true }); return; }
     if (req.url === "/stop") { if (live.running) { live.stopping = true; live.phase = "Stopping after this batch..."; } send({ ok: true }); return; }
     if (req.url === "/sync") { sync("Trainer: sync").then(ok => send({ ok: ok })); return; }
     if (req.url === "/settings") {
-      try { const b = JSON.parse(body || "{}"); for (const k in defaults) { if (k in b) { S.settings[k] = b[k]; } } save(); log("Settings saved."); } catch (e) {}
+      try { const b = JSON.parse(body || "{}"); for (const k in defaults) { if (k in b) { S.settings[k] = b[k]; } } save(); log("Settings saved."); applyStyle(); } catch (e) {}
       send({ ok: true }); return;
     }
     res.writeHead(404); res.end();
