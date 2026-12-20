@@ -578,3 +578,5 @@ Artifact: publish_files with every game file (index.html, css, js, assets) in mo
 - Portrait animation (Punch-Out style): portraitURL(type,color,{bob,blink,glint}) frames, cached; pxAnimTick every 120 ms: head dips 1 px every 600 ms, blink 240 ms every ~2-4 s (eyes to shade, or dark for visors/wraith), gold/gem glint every ~2.5-5 s. Card portrait pops in with a stepped slide (pcIn). Off with prefers-reduced-motion.
 
 - Piece card restyled after Bobby's mock: ornate gold (light) / violet (dark) frame with diamond studs, portrait framed, header = piece silhouette + NAME (Grenze, uppercase) + role, then 2-3 short rows (CARD_MOVES: [icon, title, one line]; icons from ACT_ICON + CARD_ICON shield/stone/noshove). Phones: compact (76 px portrait, title · text inline), fits above the toolbar on an iPhone; short phones (<760 px tall) show titles only with a 58 px portrait. Desktop: right column, rows full width under the portrait.
+
+- Archer portrait: no hood; light army has feathered angel-wing ears (PX_MAP.archer), dark army bat-wing ears (PX_MAP.archer_b). portraitURL uses <type>_b for the dark army when it exists.
