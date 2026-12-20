@@ -630,3 +630,6 @@ Artifact: publish_files with every game file (index.html, css, js, assets) in mo
 - Phones in landscape (touch, max-height 500px) get #rotateCover: "Turn your phone upright" over the game (web pages cannot lock rotation on iPhone; a CSS counter-rotation would break the phone layout media queries and the popup/drag coordinates). Tablets and desktops unaffected. The game keeps running underneath.
 
 - Orchestra is the default and only song unless the player changes it (musicPref "orchestra"; new key spyre_track2 so the old Random default resets). Menu cycle: Orchestra, Guitar, Epic, Random.
+
+## Board skin: Frozen (Dec 20)
+- Menu row #skinBtn "Board: Classic/Frozen" (localStorage spyre_skin). body.skin-frozen restyles every square state in ice (frost + cracks + glint, edge stripes, last/selected, stone tiles; corners stay black). #snowFx canvas on the board: 70 flakes, requestAnimationFrame, skips work while the page is hidden, off with prefers-reduced-motion. Cosmetic only; candidate for a $1 skin.

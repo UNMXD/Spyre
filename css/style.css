@@ -1526,3 +1526,30 @@ body.rewinding #board { filter: saturate(0.55) hue-rotate(-15deg) brightness(1.0
 }
 @keyframes rotHint { 0%, 30% { transform: rotate(90deg); } 60%, 100% { transform: rotate(0deg); } }
 @media (prefers-reduced-motion: reduce) { #rotateCover svg { animation: none; } }
+
+/* ---- Board skin: Frozen. Same checker pattern in pale frost and deep ice,
+   faint cracks and a glint on each tile, snow drifting over the board
+   (#snowFx canvas, drawn by game.js). Cosmetic only. ---- */
+body.skin-frozen .sq { background:
+  radial-gradient(ellipse 60% 40% at 28% 22%, rgba(255,255,255,0.55), transparent 60%),
+  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath d='M3 31 L14 22 L19 25 L27 14 M14 22 L12 13 M27 14 L37 9 M19 25 L24 35' stroke='%23ffffff' stroke-opacity='0.55' stroke-width='0.6' fill='none'/%3E%3C/svg%3E") center/100% 100%,
+  linear-gradient(160deg, #f4fbff 0%, #d7ecf8 55%, #c3def0 100%);
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,0.65), inset 0 -3px 6px rgba(90,140,180,0.25); }
+body.skin-frozen .sq.dk { background:
+  radial-gradient(ellipse 60% 40% at 30% 24%, rgba(220,240,255,0.35), transparent 60%),
+  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath d='M5 8 L16 17 L13 27 L24 33 M16 17 L30 12 L35 24 M30 12 L33 3' stroke='%23e6f6ff' stroke-opacity='0.45' stroke-width='0.6' fill='none'/%3E%3C/svg%3E") center/100% 100%,
+  linear-gradient(160deg, #8fb6d3 0%, #6d98bb 55%, #5a86ab 100%);
+  box-shadow: inset 0 0 0 1px rgba(200,230,255,0.35), inset 0 -3px 6px rgba(20,50,90,0.35); }
+body.skin-frozen .sq.last, body.skin-frozen .sq.edge.last, body.skin-frozen .sq.selected, body.skin-frozen .sq.peeked { background: linear-gradient(160deg, #fff8d6, #f3e3a0); }
+body.skin-frozen .sq.dk.last, body.skin-frozen .sq.dk.edge.last, body.skin-frozen .sq.dk.selected, body.skin-frozen .sq.dk.peeked { background: linear-gradient(160deg, #c9c08a, #a9a068); }
+body.skin-frozen .sq.edge { background: repeating-linear-gradient(135deg, #e4f3fc 0 5px, #b9d6ea 5px 7px); }
+body.skin-frozen .sq.dk.edge { background: repeating-linear-gradient(135deg, #7ea7c7 0 5px, #557fa3 5px 7px); }
+body.skin-frozen .sq.edge.soon { background: repeating-linear-gradient(135deg, #e4f3fc 0 3px, #a9c9e0 3px 6px); }
+body.skin-frozen .sq.dk.edge.soon { background: repeating-linear-gradient(135deg, #7ea7c7 0 3px, #44709a 3px 6px); }
+body.skin-frozen .sq.corner, body.skin-frozen .sq.gone, body.skin-frozen .sq.gone.last, body.skin-frozen .sq.dk.corner, body.skin-frozen .sq.dk.gone { background: #000000; box-shadow: none; }
+body.skin-frozen .sq.stoneTile { background-color: #a9b4bd !important; }
+body.skin-frozen .sq.dk.stoneTile { background-color: #8a96a1 !important; }
+body.skin-frozen .coord { color: #5a86ab; }
+body.skin-frozen .sq.dk .coord { color: #eaf6ff; }
+body.skin-frozen .sq.corner .coord, body.skin-frozen .sq.gone .coord { color: #6f6d6a; }
+#snowFx { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 6; }

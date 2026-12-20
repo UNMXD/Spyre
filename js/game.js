@@ -5615,6 +5615,53 @@ if (typeof document !== "undefined") {
   }
   var VERB_AT = { fall: 0.45, sac: 0.55, queen: 0.75, crumble: 0.45, spyre: 0.6, recall: 0.4, raise: 0.5, tide: 0.35 };
   setInterval(musicTick, 250);
+  /* ---- Board skins (cosmetic). "classic" or "frozen"; saved per device. ---- */
+  var BOARD_SKINS = [["classic", "Classic"], ["frozen", "Frozen"]];
+  var boardSkin = "classic";
+  try { var bs0 = localStorage.getItem("spyre_skin"); if (BOARD_SKINS.some(function (x) { return x[0] === bs0; })) { boardSkin = bs0; } } catch (e) {}
+  var snow = { cv: null, flakes: [], raf: 0, last: 0 };
+  function snowFrame(t) {
+    snow.raf = 0;
+    if (boardSkin !== "frozen" || !snow.cv) { return; }
+    if (!document.hidden) {
+      var cv = snow.cv, w = boardEl.clientWidth, h = boardEl.clientHeight, dpr = Math.min(2, window.devicePixelRatio || 1);
+      if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); }
+      var dt = Math.min(50, t - (snow.last || t)) / 16.7; snow.last = t;
+      var x = cv.getContext("2d"); x.clearRect(0, 0, cv.width, cv.height);
+      x.fillStyle = "#fff"; x.shadowColor = "rgba(255,255,255,0.9)"; x.shadowBlur = 5 * dpr;
+      snow.flakes.forEach(function (f) {
+        f.y += f.s * dt; f.d += 0.02 * dt; f.x += Math.sin(f.d) * 0.0006 * dt;
+        if (f.y > 1.02) { f.y = -0.02; f.x = Math.random(); }
+        x.globalAlpha = 0.5 + f.r * 0.2; x.beginPath(); x.arc(f.x * cv.width, f.y * cv.height, f.r * dpr, 0, 6.283); x.fill();
+      });
+      x.globalAlpha = 1;
+    }
+    snow.raf = requestAnimationFrame(snowFrame);
+  }
+  function applySkin() {
+    document.body.classList.toggle("skin-frozen", boardSkin === "frozen");
+    var still = false; try { still = window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) {}
+    if (boardSkin === "frozen" && !still) {
+      if (!snow.cv) {
+        snow.cv = document.createElement("canvas"); snow.cv.id = "snowFx"; snow.cv.setAttribute("aria-hidden", "true");
+        for (var i = 0; i < 70; i++) { snow.flakes.push({ x: Math.random(), y: Math.random(), r: 0.6 + Math.random() * 1.6, s: 0.0006 + Math.random() * 0.0011, d: Math.random() * 6.28 }); }
+      }
+      if (!snow.cv.parentNode) { boardEl.appendChild(snow.cv); }
+      if (!snow.raf) { snow.raf = requestAnimationFrame(snowFrame); }
+    } else if (snow.cv && snow.cv.parentNode) { snow.cv.parentNode.removeChild(snow.cv); }
+    var sb = document.getElementById("skinBtn");
+    if (sb) { sb.textContent = "Board: " + BOARD_SKINS.filter(function (x) { return x[0] === boardSkin; })[0][1]; }
+  }
+  (function () {
+    var sb = document.getElementById("skinBtn");
+    if (sb) { sb.addEventListener("click", function () {
+      var i = BOARD_SKINS.map(function (x) { return x[0]; }).indexOf(boardSkin);
+      boardSkin = BOARD_SKINS[(i + 1) % BOARD_SKINS.length][0];
+      try { localStorage.setItem("spyre_skin", boardSkin); } catch (e) {}
+      applySkin();
+    }); }
+    applySkin();
+  })();
   /* ---- "You have no chance…" ----
      After the collapse, if a side's position scores hopeless (simEvalFor
      below -1500) on 4 of its own turns in a row, that player gets a taunt
