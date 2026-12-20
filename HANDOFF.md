@@ -572,3 +572,5 @@ Artifact: publish_files with every game file (index.html, css, js, assets) in mo
 ## Piece card + popup placement (Dec 20)
 - #pieceCard (after #nav): select a piece and it shows a 20x20 pixel-art portrait (PX_MAP left halves mirrored, PX_PAL light/dark palettes, PX_BG; cached canvas data URLs via portraitURL), name, role (PIECE_ROLE) + army, and that piece's How to play lines (GUIDE). Empty state: "Tap a piece...". Phone: under the board; desktop grid: right column (bigger portrait). renderPieceCard() runs at the start of render(). Portrait source maps: /home/claude/m/px/maps.py (preview with prev.py).
 - Choice popup (word bar): tries above, below, right, left of the tapped square; keeps the first fully on screen (visualViewport) that does not cover the selected piece, then clamps to the screen.
+
+- Piece card: Wall portrait dropped (the Mage replaced it). New stone Gargoyle portrait (no horns: pointed ears, bat wings, glowing eyes, fangs; PX_GARG stone palette). Tapping any piece, enemy included, now shows its card (cardAt); your selected piece wins.

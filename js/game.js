@@ -1567,17 +1567,19 @@ if (typeof document !== "undefined") {
      its role and every move it can make, taken from How to play. Light and
      dark armies each get their own palette. Portraits are 20x20 maps (left
      half, mirrored), drawn once to a canvas and cached. ---- */
-  var PX_MAP = {"queen":["...g.....g","...gg...gg","...ggg.ggg","...ggggggg","...gggggrr","..nnnnnnnn",".nnsssssss",".nssssssss",".nssooosss",".nsseeosss",".nssssssss",".nsssssssS",".nssssssss",".nssssssmm",".nnsssssss",".nnnSsssss","..nn.Sssss","...aaaSsss","..aaaaaagg",".aaaaaaagr"],"highguard":["..........","....oooooo","...oaaaaaa","..oaaaahhh","..oaaaaaah","..oaaaaaaa","..oaaaaaaa","..oaaooooo","..oaaoeeeo","..oaaooooo","..oaaaaaoo","..oaaaaaoo","..oaaaaaoo","..oaaaaaoo","..obaaaaoo","...obaaaoo","...obbaaaa",".ooggggggg","oaaaaaaaaa","aaaaaaaaaa"],"infantry":[".........o","........oh","........oh",".......oah",".......oaa","....oooaaa","...oaaaaaa","..oaaaaaaa","..oaaaaaaa","..oaaaaaaa","..oaaooooo","..oaaoeeee","..oaaooooo","..oaaaaaao","..oaaaaaao","..obaaaaao","...obbaaao","..oggggggg",".oaaaaaaaa","oaaaaaaaaa"],"brute":["..........","....oooooo","...osssssh","..ossssshh","..osssssss",".ossssssss",".osoooosss",".ossseesss",".osssssssS","ossssssssS","oSsssssssS","oSsssssmmm","oSssssmwww",".oSsssmmmm",".oSSssssss","ooSSSSssss","aaoSSSSSss","aaaooSSSSS","aaaaaoooss","aaaaaaaaoo"],"archer":["......oooo",".....oaaaa","....oaaaaa","...oaaabbb","...oaabsss","..oaabssss","..oabsssss","..oabsooss","..oabseess","..oabsssss","..oabssssS","..oaabssss","..oaabssmm","...oaabsss","...oaaabbs","....oaaaab","...oaaaaaa","..oaaaaaaa",".oagaaaaaa","oaaagaaaaa"],"mage":["........oo",".......oaa","......oaaa",".....oaaaa","....oaaaaa","...oaaaaag","...oaaaagr","..oaaabbbg","..oaabssss","..oabsssss","..oabseess","..oabsssss","..oabssssS","..oabsssss","..oaabssmm","..oaaabsss",".oaaaaabbs",".oaaaaaaab","oaaaaaaaaa","aaaaaaaaga"],"wraith":[".......ooo",".....ooaaa","....oaaaaa","...oaaaaaa","..oaaaaaaa","..oaaabbbb","..oaabmmmm",".oaabmmmmm",".oaabmmmmm",".oaabmmeem",".oaabmmeem",".oaabmmmmm",".oaabmmmmm",".oaaabmmmm","oaaaaabbbm","oaaaaaaaab","oaaaaaaaaa","oaaaaagaaa","oaaaaagaaa","ogaaaaagaa"],"gargoyle":["o.........","oo........","oho.......",".oho......",".ohoooooo.","..osssssss","o.osssssss","ooosoooosS","oSssseesss","oSsssssssS",".oSssssSSs",".oSssssssS","..oSsmmmmm","..oSsmwmwm","..oSsmmmmm","...oSsssss","....oSSsss","...ooaaaaa","..oaaaaaaa",".oaaaaaaaa"],"wall":["oooooooooo","obbbbobbbb","obhhhobhhh","obbbbobbbb","oooooooooo","obbobbbbob","obhobhhhob","obbobbbbob","oooooooooo","obbbbobbbb","obhhhobhhh","obbbbobbbb","oooooooooo","obbobbbbob","obhobhhhob","obbobbbbob","oooooooooo","obbbbobbbb","obhhhobhhh","oooooooooo"]};
+  var PX_MAP = {"queen":["...g.....g","...gg...gg","...ggg.ggg","...ggggggg","...gggggrr","..nnnnnnnn",".nnsssssss",".nssssssss",".nssooosss",".nsseeosss",".nssssssss",".nsssssssS",".nssssssss",".nssssssmm",".nnsssssss",".nnnSsssss","..nn.Sssss","...aaaSsss","..aaaaaagg",".aaaaaaagr"],"highguard":["..........","....oooooo","...oaaaaaa","..oaaaahhh","..oaaaaaah","..oaaaaaaa","..oaaaaaaa","..oaaooooo","..oaaoeeeo","..oaaooooo","..oaaaaaoo","..oaaaaaoo","..oaaaaaoo","..oaaaaaoo","..obaaaaoo","...obaaaoo","...obbaaaa",".ooggggggg","oaaaaaaaaa","aaaaaaaaaa"],"infantry":[".........o","........oh","........oh",".......oah",".......oaa","....oooaaa","...oaaaaaa","..oaaaaaaa","..oaaaaaaa","..oaaaaaaa","..oaaooooo","..oaaoeeee","..oaaooooo","..oaaaaaao","..oaaaaaao","..obaaaaao","...obbaaao","..oggggggg",".oaaaaaaaa","oaaaaaaaaa"],"brute":["..........","....oooooo","...osssssh","..ossssshh","..osssssss",".ossssssss",".osoooosss",".ossseesss",".osssssssS","ossssssssS","oSsssssssS","oSsssssmmm","oSssssmwww",".oSsssmmmm",".oSSssssss","ooSSSSssss","aaoSSSSSss","aaaooSSSSS","aaaaaoooss","aaaaaaaaoo"],"archer":["......oooo",".....oaaaa","....oaaaaa","...oaaabbb","...oaabsss","..oaabssss","..oabsssss","..oabsooss","..oabseess","..oabsssss","..oabssssS","..oaabssss","..oaabssmm","...oaabsss","...oaaabbs","....oaaaab","...oaaaaaa","..oaaaaaaa",".oagaaaaaa","oaaagaaaaa"],"mage":["........oo",".......oaa","......oaaa",".....oaaaa","....oaaaaa","...oaaaaag","...oaaaagr","..oaaabbbg","..oaabssss","..oabsssss","..oabseess","..oabsssss","..oabssssS","..oabsssss","..oaabssmm","..oaaabsss",".oaaaaabbs",".oaaaaaaab","oaaaaaaaaa","aaaaaaaaga"],"wraith":[".......ooo",".....ooaaa","....oaaaaa","...oaaaaaa","..oaaaaaaa","..oaaabbbb","..oaabmmmm",".oaabmmmmm",".oaabmmmmm",".oaabmmeem",".oaabmmeem",".oaabmmmmm",".oaabmmmmm",".oaaabmmmm","oaaaaabbbm","oaaaaaaaab","oaaaaaaaaa","oaaaaagaaa","oaaaaagaaa","ogaaaaagaa"],"gargoyle":["..........","......oooo",".....osSsS","...oooSsss","..oSSoosss","...ooSosss","o....oSSSS","So...oSmeS","SSo..oSsss","SSSo.oSssS","SSSSooSSmS","SSSSSoSsss","oSSSSoSmmm",".oSoSoSwmw","..o.ooSmmm",".....oSSSS","....oSSSSS","...oSSSSSS","..oSSSSSSS",".oSSSSSSSS"]};
+  var PX_GARG = {"w":{"s":"#b8b1a5","S":"#857e73","e":"#ffb02e","m":"#2a2622"},"b":{"s":"#6d6274","S":"#463d4d","e":"#c99bff","m":"#0e0a12"}}; /* the Gargoyle is carved stone */
   var PX_PAL = {"w":{".":null,"o":"#1a1210","a":"#efe3c8","b":"#c9b48c","h":"#fffaf0","s":"#e8b78a","S":"#bf8a5e","e":"#2a1a12","g":"#d9a531","r":"#2fd18a","m":"#2a1418","n":"#7a4a28","w":"#ffffff"},"b":{".":null,"o":"#08050a","a":"#4a3c52","b":"#241b28","h":"#6c5a74","s":"#b9a2bd","S":"#86688d","e":"#c99bff","g":"#9b5cff","r":"#c98bff","m":"#120a16","n":"#1a1020","w":"#efe6f7"}};
   var PX_BG = {"w":["#9a7448","#6b4a2a"],"b":["#2a1640","#12091c"]};
   var PIECE_ROLE = { queen: "The objective", highguard: "Tank \u00b7 bodyguard", infantry: "Striker", spear: "Striker", brute: "Bruiser",
-    archer: "Ranged control", mage: "Support", wraith: "Control \u00b7 disruptor", gargoyle: "Assassin \u00b7 utility", wall: "Shield" };
+    archer: "Ranged control", mage: "Support", wraith: "Control \u00b7 disruptor", gargoyle: "Assassin \u00b7 utility" };
   var pxCache = {};
   function portraitURL(type, color) {
     var key = type + color; if (pxCache[key]) { return pxCache[key]; }
-    var rows = PX_MAP[type === "spear" ? "infantry" : type] || PX_MAP.infantry, pal = {};
+    var rows = PX_MAP[type === "spear" ? "infantry" : type === "wall" ? "mage" : type] || PX_MAP.infantry, pal = {};
     Object.keys(PX_PAL[color]).forEach(function (k) { pal[k] = PX_PAL[color][k]; });
     if (type === "wraith" && color === "w") { pal.e = "#ffd86a"; }
+    if (type === "gargoyle") { Object.keys(PX_GARG[color]).forEach(function (k) { pal[k] = PX_GARG[color][k]; }); }
     var cv = document.createElement("canvas"); cv.width = 20; cv.height = 20;
     var x = cv.getContext("2d"), gr = x.createLinearGradient(0, 0, 0, 20);
     gr.addColorStop(0, PX_BG[color][0]); gr.addColorStop(1, PX_BG[color][1]); x.fillStyle = gr; x.fillRect(0, 0, 20, 20);
@@ -1587,10 +1589,11 @@ if (typeof document !== "undefined") {
     });
     return (pxCache[key] = cv.toDataURL());
   }
-  var pieceCardEl = document.getElementById("pieceCard"), pieceCardKey = "";
+  var pieceCardEl = document.getElementById("pieceCard"), pieceCardKey = "", cardAt = null;
   function renderPieceCard() {
     if (!pieceCardEl) { return; }
-    var p = selected && board[selected.r] && board[selected.r][selected.c];
+    var at = selected || cardAt;
+    var p = at && board[at.r] && board[at.r][at.c];
     var key = p ? p.type + p.color : "";
     if (key === pieceCardKey) { return; }
     pieceCardKey = key;
@@ -2529,6 +2532,8 @@ if (typeof document !== "undefined") {
   });
   function onBoardTap(r, c) {
     if (setupMode) { setupTap(r, c); return; }
+    cardAt = board[r] && board[r][c] ? { r: r, c: c } : null; /* any piece, yours or theirs, shows on the piece card */
+    pieceCardKey = "?"; setTimeout(function () { try { renderPieceCard(); } catch (e) {} }, 0);
     if (viewIndex !== null) { return; }
     if (!gameOver && selected && leapTargets.length) {
       var lt = leapTargets.filter(function (x) { return x.r === r && x.c === c; })[0];
