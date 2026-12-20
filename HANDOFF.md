@@ -566,3 +566,5 @@ Artifact: publish_files with every game file (index.html, css, js, assets) in mo
 - Epic: Simple Guitar opener holds to move 8 (file still silent, so part 2 opens until it arrives); 3 waits a full loop after 2; 4 at move 14-17; 5+6 at move 22 (19 if tense); after that one part in/out at a time, holding 2-3 phrases; swells over half or a full phrase; fades over a phrase; 20% chance of a reverb wash on a phrase line from move 6.
 
 - Epic gains x1.5 (+3.5 dB) so its full stack (~-14.2 dB RMS) matches Guitar (-14.9) and Orchestra (-14.1).
+
+- Epic opener added: assets/music/layers/epic-simple.mp3 (from the re-exported ePIC_Simple_Guitar.wav, 32 s, -16 dB RMS), files.eS, gain 0.6 so it starts at the same level as Guitar's opener. Plays alone until move 8, then hands off to part 2.
