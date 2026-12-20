@@ -622,3 +622,5 @@ Artifact: publish_files with every game file (index.html, css, js, assets) in mo
 - Applied Bobby's trainer Round 1 brain (won 201-74 vs the old brain) to js/engine.js slots 0-33 (19 kept), style 34/35 kept (24, 0).
 
 - Easy mode (botDiff "easy", the default) now plays with EASY_W in game.js: the brain from before Bobby's trainer (git 97eb770~1), style 0. botBrain() feeds it to the worker (g.EVAL_W) and the main-thread fallback. Hard keeps the trained EVAL_W from engine.js. Bot-usage check (12 games, Round 2 brain): Mage moved 55/708 times, Raise the dead played 21 times, so the Mage IS used; his negative value means an unspent Mage, not an unused one.
+
+- Three computer modes on the title screen: Squire (easy: EASY_W pre-training brain, depth 2, loose window), Knight (med: trained brain, depth 2, window 15), Sovereign (hard: trained brain, depth 3, window 2). spyre_diff stores easy/med/hard. Game now has Bobby's Round 3 brain (synced by his trainer).

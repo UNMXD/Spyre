@@ -2372,7 +2372,11 @@ if (typeof document !== "undefined") {
         if (move) { setTimeout(function () { if (gameOver || seq !== moveSeq || !botTurnNow()) { return; } doMove(move); }, rest); }
       }
       if (move) { play(move); return; }
+      /* Squire (easy): older brain, 2 deep, often a looser move.
+         Knight (med): trained brain, 2 deep, a near-best move.
+         Sovereign (hard): trained brain, 3 deep, the best move. */
       if (botDiff === "easy" && !watchMode) { botThink(2, Math.random() < 0.3 ? 120 : 35, false, play); }
+      else if (botDiff === "med" && !watchMode) { botThink(2, 15, true, play); }
       else { botThink(3, 2, true, play); }
     }, animWait());
   }
@@ -4336,7 +4340,7 @@ if (typeof document !== "undefined") {
      near-best move. Easy: 2 moves deep, no danger look-ahead, and it
      often settles for a decent move instead of the best one. */
   var botDiff = "easy";
-  try { botDiff = localStorage.getItem("spyre_diff") === "hard" ? "hard" : "easy"; } catch (e) {}
+  try { var sd0 = localStorage.getItem("spyre_diff"); botDiff = sd0 === "hard" || sd0 === "med" ? sd0 : "easy"; } catch (e) {}
   (function () {
     var box = document.getElementById("tsDiff");
     function paint() { box.querySelectorAll("button").forEach(function (b) { b.classList.toggle("on", b.getAttribute("data-diff") === botDiff); }); }
