@@ -4988,7 +4988,7 @@ if (typeof document !== "undefined") {
        export was silent), part 2 opens instead. Arranged by musicEpic(). */
     epic: { name: "Epic", loop: 1411200 / 44100, bar: 1411200 / 44100 / 12,
       files: { e2: "epic-2", e3: "epic-3", e4: "epic-4", e5: "epic-5", e6: "epic-6" },
-      gain: { eS: 0.6, e2: 0.6, e3: 0.6, e4: 0.65, e5: 0.65, e6: 1.0 } },
+      gain: { eS: 0.9, e2: 0.9, e3: 0.9, e4: 0.98, e5: 0.98, e6: 1.5 } }, /* +3.5 dB to match the other songs */
     /* Guitar (Dec 19): seven parts, each a 40.32 s loop at 125 BPM (84
        beats), exported in sync and normalized, so the gains balance them by
        loudness. bar = 4 beats; the phrase is 12 beats (the "anywhere" riffs

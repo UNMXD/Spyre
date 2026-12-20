@@ -564,3 +564,5 @@ Artifact: publish_files with every game file (index.html, css, js, assets) in mo
 - Gargoyle jump: exactly 2 squares in any straight line onto an empty square, over a piece or an empty square; never over (or onto) the lit Spyre (it would swallow him). Old jump-over-1 and pyre-jump code disabled with if (false).
 - Gargoyle sacrifice: whenever he stands on an edge (any neighbour off the board), or with the edge/Spyre directly behind, he can drag any adjacent enemy down with him, whichever side it is on. Pull still offered too when there is room behind (UI shows a choice). Empress-danger eval: an enemy Gargoyle beside her on the edge = 950 threat.
 - Epic: Simple Guitar opener holds to move 8 (file still silent, so part 2 opens until it arrives); 3 waits a full loop after 2; 4 at move 14-17; 5+6 at move 22 (19 if tense); after that one part in/out at a time, holding 2-3 phrases; swells over half or a full phrase; fades over a phrase; 20% chance of a reverb wash on a phrase line from move 6.
+
+- Epic gains x1.5 (+3.5 dB) so its full stack (~-14.2 dB RMS) matches Guitar (-14.9) and Orchestra (-14.1).
