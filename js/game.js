@@ -1567,7 +1567,7 @@ if (typeof document !== "undefined") {
      its role and every move it can make, taken from How to play. Light and
      dark armies each get their own palette. Portraits are 20x20 maps (left
      half, mirrored), drawn once to a canvas and cached. ---- */
-  var PX_MAP = {"queen":["...g.....g","...gg...gg","...ggg.ggg","...ggggggg","...gggggrr","..nnnnnnnn",".nnsssssss",".nssssssss",".nssooosss",".nsseeosss",".nssssssss",".nsssssssS",".nssssssss",".nssssssmm",".nnsssssss",".nnnSsssss","..nn.Sssss","...aaaSsss","..aaaaaagg",".aaaaaaagr"],"highguard":["..........","....oooooo","...oaaaaaa","..oaaaahhh","..oaaaaaah","..oaaaaaaa","..oaaaaaaa","..oaaooooo","..oaaoeeeo","..oaaooooo","..oaaaaaoo","..oaaaaaoo","..oaaaaaoo","..oaaaaaoo","..obaaaaoo","...obaaaoo","...obbaaaa",".ooggggggg","oaaaaaaaaa","aaaaaaaaaa"],"infantry":[".........o","........oh","........oh",".......oah",".......oaa","....oooaaa","...oaaaaaa","..oaaaaaaa","..oaaaaaaa","..oaaaaaaa","..oaaooooo","..oaaoeeee","..oaaooooo","..oaaaaaao","..oaaaaaao","..obaaaaao","...obbaaao","..oggggggg",".oaaaaaaaa","oaaaaaaaaa"],"brute":["..........","....oooooo","...osssssh","..ossssshh","..osssssss",".ossssssss",".osoooosss",".ossseesss",".osssssssS","ossssssssS","oSsssssssS","oSsssssmmm","oSssssmwww",".oSsssmmmm",".oSSssssss","ooSSSSssss","aaoSSSSSss","aaaooSSSSS","aaaaaoooss","aaaaaaaaoo"],"archer":["..........","......nnnn","hh...nnnnn","hhhh.nnnnn","ahhhhnnnnn","baahhhssss","hhaahhssss","bhhaahsoos",".bbhahsess","..bbbhssss","....nssssS","....nsssss","....nsssmm",".....nssss","......ssss",".....oSsss","....oaabbb","...oaagbbb","..oaaaagbb",".oaaaaaagb"],"mage":["........oo",".......oaa","......oaaa",".....oaaaa","....oaaaaa","...oaaaaag","...oaaaagr","..oaaabbbg","..oaabssss","..oabsssss","..oabseess","..oabsssss","..oabssssS","..oabsssss","..oaabssmm","..oaaabsss",".oaaaaabbs",".oaaaaaaab","oaaaaaaaaa","aaaaaaaaga"],"wraith":[".......ooo",".....ooaaa","....oaaaaa","...oaaaaaa","..oaaaaaaa","..oaaabbbb","..oaabmmmm",".oaabmmmmm",".oaabmmmmm",".oaabmmeem",".oaabmmeem",".oaabmmmmm",".oaabmmmmm",".oaaabmmmm","oaaaaabbbm","oaaaaaaaab","oaaaaaaaaa","oaaaaagaaa","oaaaaagaaa","ogaaaaagaa"],"gargoyle":["..........","......oooo",".....osSsS","...oooSsss","..oSSoosss","...ooSosss","o....oSSSS","So...oSmeS","SSo..oSsss","SSSo.oSssS","SSSSooSSmS","SSSSSoSsss","oSSSSoSmmm",".oSoSoSwmw","..o.ooSmmm",".....oSSSS","....oSSSSS","...oSSSSSS","..oSSSSSSS",".oSSSSSSSS"],"archer_b":["o.........","oo.....nnn","oho...nnnn","oaho.nnnnn","ohaaonnnnn","oahahossss",".ohaaossss","..oaoosoos","...o.nsess","....nsssss","....nssssS","....nsssss","....nsssmm",".....nssss","......ssss",".....oSsss","....oaabbb","...oaagbbb","..oaaaagbb",".oaaaaaagb"]};
+  var PX_MAP = {"queen":["...g.....g","...gg...gg","...ggg.ggg","...ggggggg","...gggggrr","..nnnnnnnn",".nnsssssss",".nssssssss",".nssooosss",".nsseeosss",".nssssssss",".nsssssssS",".nssssssss",".nssssssmm",".nnsssssss",".nnnSsssss","..nn.Sssss","...aaaSsss","..aaaaaagg",".aaaaaaagr"],"highguard":["..........","....oooooo","...oaaaaaa","..oaaaahhh","..oaaaaaah","..oaaaaaaa","..oaaaaaaa","..oaaooooo","..oaaoeeeo","..oaaooooo","..oaaaaaoo","..oaaaaaoo","..oaaaaaoo","..oaaaaaoo","..obaaaaoo","...obaaaoo","...obbaaaa",".ooggggggg","oaaaaaaaaa","aaaaaaaaaa"],"infantry":[".........o","........oh","........oh",".......oah",".......oaa","....oooaaa","...oaaaaaa","..oaaaaaaa","..oaaaaaaa","..oaaaaaaa","..oaaooooo","..oaaoeeee","..oaaooooo","..oaaaaaao","..oaaaaaao","..obaaaaao","...obbaaao","..oggggggg",".oaaaaaaaa","oaaaaaaaaa"],"brute":["..........","....oooooo","...osssssh","..ossssshh","..osssssss",".ossssssss",".osoooosss",".ossseesss",".osssssssS","ossssssssS","oSsssssssS","oSsssssmmm","oSssssmwww",".oSsssmmmm",".oSSssssss","ooSSSSssss","aaoSSSSSss","aaaooSSSSS","aaaaaoooss","aaaaaaaaoo"],"archer":["..........","......nnnn","hh...nnnnn","hhhh.nnnnn","ahhhhnnnnn","baahhhnnss","hhaahhnsss","bhhaahnsss",".bbhahnoes","..bbbnssss","...nnssssS","...nnsssss","...nnssssm","...nnnssss","...nnnnsss","..nnnnoSss","..nnoaabbb","..noaagbbb","..oaaaagbb",".oaaaaaagb"],"mage":["........oo",".......oaa","......oaaa",".....oaaaa","....oaaaaa","...oaaaaag","...oaaaagr","..oaaabbbg","..oaabssss","..oabsssss","..oabseess","..oabsssss","..oabssssS","..oabsssss","..oaabssmm","..oaaabsss",".oaaaaabbs",".oaaaaaaab","oaaaaaaaaa","aaaaaaaaga"],"wraith":[".......ooo",".....ooaaa","....oaaaaa","...oaaaaaa","..oaaaaaaa","..oaaabbbb","..oaabmmmm",".oaabmmmmm",".oaabmmmmm",".oaabmmeem",".oaabmmeem",".oaabmmmmm",".oaabmmmmm",".oaaabmmmm","oaaaaabbbm","oaaaaaaaab","oaaaaaaaaa","oaaaaagaaa","oaaaaagaaa","ogaaaaagaa"],"gargoyle":["..........","......oooo",".....osSsS","...oooSsss","..oSSoosss","...ooSosss","o....oSSSS","So...oSmeS","SSo..oSsss","SSSo.oSssS","SSSSooSSmS","SSSSSoSsss","oSSSSoSmmm",".oSoSoSwmw","..o.ooSmmm",".....oSSSS","....oSSSSS","...oSSSSSS","..oSSSSSSS",".oSSSSSSSS"],"archer_b":["o.........","oo.....nnn","oho...nnnn","oaho.nnnnn","ohaaonnnnn","oahahonnss",".ohaaonsss","..oaoonsss","...o.nnoes","....nnssss","...nnssssS","...nnsssss","...nnssssm","...nnnssss","...nnnnsss","..nnnnoSss","..nnoaabbb","..noaagbbb","..oaaaagbb",".oaaaaaagb"]};
   var PX_GARG = {"w":{"s":"#b8b1a5","S":"#857e73","e":"#ffb02e","m":"#2a2622"},"b":{"s":"#6d6274","S":"#463d4d","e":"#c99bff","m":"#0e0a12"}}; /* the Gargoyle is carved stone */
   var PX_PAL = {"w":{".":null,"o":"#1a1210","a":"#efe3c8","b":"#c9b48c","h":"#fffaf0","s":"#e8b78a","S":"#bf8a5e","e":"#2a1a12","g":"#d9a531","r":"#2fd18a","m":"#2a1418","n":"#7a4a28","w":"#ffffff"},"b":{".":null,"o":"#08050a","a":"#4a3c52","b":"#241b28","h":"#6c5a74","s":"#b9a2bd","S":"#86688d","e":"#c99bff","g":"#9b5cff","r":"#c98bff","m":"#120a16","n":"#1a1020","w":"#efe6f7"}};
   var PX_BG = {"w":["#9a7448","#6b4a2a"],"b":["#2a1640","#12091c"]};
@@ -5372,6 +5372,7 @@ if (typeof document !== "undefined") {
   /* Filter sweep: glide the music's low-pass to freq over dur seconds,
      starting at when. 20000 = fully open. */
   function musicSweep(freq, when, dur) {
+    return; /* Dec 20: Bobby wants reverb only, so no filter sweeps */
     if (!mus.playing || !mus.lp || !sfx) { return; }
     var f = mus.lp.frequency, t = Math.max(sfx.ctx.currentTime, when || 0);
     f.cancelScheduledValues(t); f.setValueAtTime(Math.max(40, f.value), t);
@@ -5379,6 +5380,7 @@ if (typeof document !== "undefined") {
   }
   /* Echo throw: open the delay send for a moment (the echoes ring on). */
   function musicThrow(amount, when) {
+    return; /* Dec 20: reverb only, no delay */
     if (!mus.playing || !mus.dSend || !sfx) { return; }
     var g = mus.dSend.gain, t = Math.max(sfx.ctx.currentTime, when || 0);
     g.cancelScheduledValues(t); g.setValueAtTime(g.value, t);
@@ -5406,7 +5408,8 @@ if (typeof document !== "undefined") {
     var tense = lv >= 4 || (mus.dr && mus.dr.heat >= 2);
     if (puzzleMode) { on = [open]; }
     else if (E.in2 < 0) {
-      if (moveNo >= E.s2 || !have("eS")) { E.in2 = idx; on = ["e2"]; if (have("eS")) { thr = 0.35; } }
+      /* Simple Guitar finishes its loop, then 2 starts on the loop line: a clean hand-off, never both. */
+      if ((moveNo >= E.s2 && idx % 2 === 0) || !have("eS")) { E.in2 = idx; on = ["e2"]; }
       else { on = ["eS"]; }
     } else if (E.late < 0) {
       on = ["e2"];
@@ -5418,12 +5421,16 @@ if (typeof document !== "undefined") {
       }
     } else {
       var r = Math.random();
-      if (E.drop === idx - 1) { on = ["e2", "e3", "e4", "e5", "e6"]; verb = 0.6; sweep = "snap"; E.hold = idx + 1; }
+      if (E.sHold === idx) { on = ["eS"]; } /* Simple Guitar plays its whole loop */
+      else if (E.drop === idx - 1) { on = ["e2", "e3", "e4", "e5", "e6"]; verb = 0.6; sweep = "snap"; E.hold = idx + 1; }
       else if (E.breath === idx - 1) { on = E.set ? E.set.slice() : ["e2", "e3"]; if (on.length < 2) { on = ["e2", "e3"]; } sweep = "open"; }
       else if (tense && E.hold < idx) { on = ["e2", "e3", "e4", "e5", "e6"]; verb = 0.45; E.hold = idx + 1 + Math.floor(Math.random() * 2); }
       else if (E.hold >= idx && E.set) { on = E.set.slice(); }
       else if (r < 0.13 && E.drop < idx - 4) { E.drop = idx; on = ["e2", "e4"]; sweep = "down"; }
-      else if (r < 0.25 && E.breath < idx - 4) { E.breath = idx; on = [Math.random() < 0.5 && have("eS") ? "eS" : "e2"]; thr = 0.4; }
+      else if (r < 0.25 && E.breath < idx - 4) {
+        var useS = have("eS") && idx % 2 === 0 && Math.random() < 0.5;
+        on = [useS ? "eS" : "e2"]; E.breath = useS ? idx + 1 : idx; if (useS) { E.sHold = idx + 1; }
+      }
       else {
         /* Slow changes: one part in or out at a time, toward how full the
            game wants it, then hold for 2-3 phrases. */
@@ -5442,9 +5449,13 @@ if (typeof document !== "undefined") {
       }
       E.set = on.slice();
     }
+    /* Simple Guitar and part 2 never overlap: whichever is playing ends on
+       the line and the other starts there, a straight cut with no fade. */
+    if (on.indexOf("eS") >= 0) { on = on.filter(function (k) { return k !== "e2"; }); }
     Object.keys(MUSIC_FILES).forEach(function (k) {
       var g = mus.g[k], want = on.indexOf(k) >= 0;
       if (!g || (g._want > 0) === want) { return; }
+      if (k === "eS" || k === "e2") { musicSet(k, want, Math.max(now, at - 0.005), 0.01); return; }
       if (want) {
         var swell = sweep !== "snap" && Math.random() < 0.7;
         musicSet(k, true, swell ? Math.max(now, at - 0.04) : Math.max(now, at - 0.04), swell ? ph * (Math.random() < 0.5 ? 0.5 : 1) : 0.05);
