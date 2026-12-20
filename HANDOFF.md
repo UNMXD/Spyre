@@ -607,3 +607,7 @@ Artifact: publish_files with every game file (index.html, css, js, assets) in mo
 - The red cancel button now cancels the whole move: deselects the piece (and the card), so you pick again.
 
 - Templar shield now carries a small crown (.hgCrown, detail colour) = his Recall. Board pieces get class "recalled" when p.recalled, which hides it.
+
+## Spyre Trainer (Dec 20)
+- trainer/spyre-trainer.js: offline desktop trainer (Node 18+, no deps). Loads js/engine.js in a vm, worker_threads pool (all cores but one). Round = self-play (depth 1, 1200 games) -> logistic fit of EVAL_W in JS (feature 19, the collapse-doom term, kept fixed) -> test match vs current (depth 2, 300 games) -> keep if new wins >= 53% of decisive games. Kept brains: brains/trained/round-N.json + latest.json, EVAL_W line rewritten in js/engine.js, index.html ?v bumped, then git add/commit/pull --rebase/push if Auto-sync. Control page on http://localhost:4747 (Start/Stop/Sync now/settings/rounds/log). Launchers: trainer/Spyre Trainer.command (Mac), .bat (Windows). Game timing mirrored: collapse at ply 40 (both Empresses fall = draw), Spyre lit from ply 40, 300-ply cap. State in trainer/state.json (gitignored).
+- When Bobby says a new brain was pushed: pull, then update the artifact with js/engine.js + index.html.
