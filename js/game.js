@@ -1561,7 +1561,49 @@ if (typeof document !== "undefined") {
       doomShown = left;
     }
   }
+
+  /* ---- Piece card (for beginners): select a piece and its pixel-art
+     portrait shows under the board (to the right of it on desktop), with
+     its role and every move it can make, taken from How to play. Light and
+     dark armies each get their own palette. Portraits are 20x20 maps (left
+     half, mirrored), drawn once to a canvas and cached. ---- */
+  var PX_MAP = {"queen":["...g.....g","...gg...gg","...ggg.ggg","...ggggggg","...gggggrr","..nnnnnnnn",".nnsssssss",".nssssssss",".nssooosss",".nsseeosss",".nssssssss",".nsssssssS",".nssssssss",".nssssssmm",".nnsssssss",".nnnSsssss","..nn.Sssss","...aaaSsss","..aaaaaagg",".aaaaaaagr"],"highguard":["..........","....oooooo","...oaaaaaa","..oaaaahhh","..oaaaaaah","..oaaaaaaa","..oaaaaaaa","..oaaooooo","..oaaoeeeo","..oaaooooo","..oaaaaaoo","..oaaaaaoo","..oaaaaaoo","..oaaaaaoo","..obaaaaoo","...obaaaoo","...obbaaaa",".ooggggggg","oaaaaaaaaa","aaaaaaaaaa"],"infantry":[".........o","........oh","........oh",".......oah",".......oaa","....oooaaa","...oaaaaaa","..oaaaaaaa","..oaaaaaaa","..oaaaaaaa","..oaaooooo","..oaaoeeee","..oaaooooo","..oaaaaaao","..oaaaaaao","..obaaaaao","...obbaaao","..oggggggg",".oaaaaaaaa","oaaaaaaaaa"],"brute":["..........","....oooooo","...osssssh","..ossssshh","..osssssss",".ossssssss",".osoooosss",".ossseesss",".osssssssS","ossssssssS","oSsssssssS","oSsssssmmm","oSssssmwww",".oSsssmmmm",".oSSssssss","ooSSSSssss","aaoSSSSSss","aaaooSSSSS","aaaaaoooss","aaaaaaaaoo"],"archer":["......oooo",".....oaaaa","....oaaaaa","...oaaabbb","...oaabsss","..oaabssss","..oabsssss","..oabsooss","..oabseess","..oabsssss","..oabssssS","..oaabssss","..oaabssmm","...oaabsss","...oaaabbs","....oaaaab","...oaaaaaa","..oaaaaaaa",".oagaaaaaa","oaaagaaaaa"],"mage":["........oo",".......oaa","......oaaa",".....oaaaa","....oaaaaa","...oaaaaag","...oaaaagr","..oaaabbbg","..oaabssss","..oabsssss","..oabseess","..oabsssss","..oabssssS","..oabsssss","..oaabssmm","..oaaabsss",".oaaaaabbs",".oaaaaaaab","oaaaaaaaaa","aaaaaaaaga"],"wraith":[".......ooo",".....ooaaa","....oaaaaa","...oaaaaaa","..oaaaaaaa","..oaaabbbb","..oaabmmmm",".oaabmmmmm",".oaabmmmmm",".oaabmmeem",".oaabmmeem",".oaabmmmmm",".oaabmmmmm",".oaaabmmmm","oaaaaabbbm","oaaaaaaaab","oaaaaaaaaa","oaaaaagaaa","oaaaaagaaa","ogaaaaagaa"],"gargoyle":["o.........","oo........","oho.......",".oho......",".ohoooooo.","..osssssss","o.osssssss","ooosoooosS","oSssseesss","oSsssssssS",".oSssssSSs",".oSssssssS","..oSsmmmmm","..oSsmwmwm","..oSsmmmmm","...oSsssss","....oSSsss","...ooaaaaa","..oaaaaaaa",".oaaaaaaaa"],"wall":["oooooooooo","obbbbobbbb","obhhhobhhh","obbbbobbbb","oooooooooo","obbobbbbob","obhobhhhob","obbobbbbob","oooooooooo","obbbbobbbb","obhhhobhhh","obbbbobbbb","oooooooooo","obbobbbbob","obhobhhhob","obbobbbbob","oooooooooo","obbbbobbbb","obhhhobhhh","oooooooooo"]};
+  var PX_PAL = {"w":{".":null,"o":"#1a1210","a":"#efe3c8","b":"#c9b48c","h":"#fffaf0","s":"#e8b78a","S":"#bf8a5e","e":"#2a1a12","g":"#d9a531","r":"#2fd18a","m":"#2a1418","n":"#7a4a28","w":"#ffffff"},"b":{".":null,"o":"#08050a","a":"#4a3c52","b":"#241b28","h":"#6c5a74","s":"#b9a2bd","S":"#86688d","e":"#c99bff","g":"#9b5cff","r":"#c98bff","m":"#120a16","n":"#1a1020","w":"#efe6f7"}};
+  var PX_BG = {"w":["#9a7448","#6b4a2a"],"b":["#2a1640","#12091c"]};
+  var PIECE_ROLE = { queen: "The objective", highguard: "Tank \u00b7 bodyguard", infantry: "Striker", spear: "Striker", brute: "Bruiser",
+    archer: "Ranged control", mage: "Support", wraith: "Control \u00b7 disruptor", gargoyle: "Assassin \u00b7 utility", wall: "Shield" };
+  var pxCache = {};
+  function portraitURL(type, color) {
+    var key = type + color; if (pxCache[key]) { return pxCache[key]; }
+    var rows = PX_MAP[type === "spear" ? "infantry" : type] || PX_MAP.infantry, pal = {};
+    Object.keys(PX_PAL[color]).forEach(function (k) { pal[k] = PX_PAL[color][k]; });
+    if (type === "wraith" && color === "w") { pal.e = "#ffd86a"; }
+    var cv = document.createElement("canvas"); cv.width = 20; cv.height = 20;
+    var x = cv.getContext("2d"), gr = x.createLinearGradient(0, 0, 0, 20);
+    gr.addColorStop(0, PX_BG[color][0]); gr.addColorStop(1, PX_BG[color][1]); x.fillStyle = gr; x.fillRect(0, 0, 20, 20);
+    rows.forEach(function (half, y) {
+      var row = half + half.split("").reverse().join("");
+      for (var i = 0; i < 20; i++) { var c = pal[row[i]]; if (c) { x.fillStyle = c; x.fillRect(i, y, 1, 1); } }
+    });
+    return (pxCache[key] = cv.toDataURL());
+  }
+  var pieceCardEl = document.getElementById("pieceCard"), pieceCardKey = "";
+  function renderPieceCard() {
+    if (!pieceCardEl) { return; }
+    var p = selected && board[selected.r] && board[selected.r][selected.c];
+    var key = p ? p.type + p.color : "";
+    if (key === pieceCardKey) { return; }
+    pieceCardKey = key;
+    if (!p) { pieceCardEl.className = "empty"; pieceCardEl.innerHTML = '<div class="pcArt"></div><div class="pcText"><small>Tap a piece to see who it is and how it moves.</small></div>'; return; }
+    var t = p.type === "spear" ? "infantry" : p.type;
+    var g = GUIDE.filter(function (x) { return x[0] === t; })[0];
+    var lines = g ? g[1].map(function (l) { return "<li>" + l[0] + "</li>"; }).join("") : "<li>" + (GUIDE_LINE[p.type] || "") + "</li>";
+    pieceCardEl.className = p.color === "w" ? "light" : "dark";
+    pieceCardEl.innerHTML = '<div class="pcArt"><img alt="" src="' + portraitURL(p.type, p.color) + '"></div>' +
+      '<div class="pcText"><b>' + (NAME[p.type] || p.type) + '</b><small class="pcRole">' + (PIECE_ROLE[p.type] || "") + " \u00b7 " + (p.color === "w" ? "Light army" : "Dark army") + "</small><ul>" + lines + "</ul></div>";
+  }
   function render(status, hint) {
+    try { renderPieceCard(); } catch (e) {}
     renderDoom();
     renderEdgeGlow();
     applyZoom();
@@ -2388,8 +2430,20 @@ if (typeof document !== "undefined") {
         var sx = br.left + sc * cp, sy = br.top + sr * cp;
         return lx < sx + cp - 2 && lx + bw > sx + 2 && top < sy + cp - 2 && top + bh > sy + 2;
       }
-      var ty = above;
-      if (above < 4 || hits(above)) { ty = (below + bh < window.innerHeight - 4 && !hits(below)) ? below : (above < 4 ? below : above); }
+      /* Try above, below, then beside the tapped square; keep the first spot
+         that is fully on screen and doesn't cover the selected piece. Then
+         clamp to the visible screen so it's never cut off (desktop, iPad). */
+      var vv = window.visualViewport, vx0 = vv ? vv.offsetLeft : 0, vy0 = vv ? vv.offsetTop : 0;
+      var vw = vv ? vv.width : window.innerWidth, vh = vv ? vv.height : window.innerHeight;
+      function onScreen(x, y) { return x >= vx0 + 4 && y >= vy0 + 4 && x + bw <= vx0 + vw - 4 && y + bh <= vy0 + vh - 4; }
+      function hitsAt(x, y) { var keep = lx; lx = x; var h = hits(y); lx = keep; return h; }
+      var sqL = br.left + vc * cp, sqT = br.top + vr * cp, midY = sqT + cp / 2 - bh / 2;
+      var cands = [[lx, above], [lx, below], [sqL + cp + 4, midY], [sqL - bw - 4, midY]];
+      var pick = null;
+      for (var ci = 0; ci < cands.length && !pick; ci++) { if (onScreen(cands[ci][0], cands[ci][1]) && !hitsAt(cands[ci][0], cands[ci][1])) { pick = cands[ci]; } }
+      if (!pick) { pick = above >= vy0 + 4 ? [lx, above] : [lx, below]; }
+      lx = Math.max(vx0 + 4, Math.min(vx0 + vw - bw - 4, pick[0]));
+      var ty = Math.max(vy0 + 4, Math.min(vy0 + vh - bh - 4, pick[1]));
       choiceEl.style.left = lx + "px"; choiceEl.style.top = ty + "px";
       choiceEl.style.width = bw + "px"; choiceEl.style.height = bh + "px";
     } else if (choiceEl.parentNode !== boardEl) { boardEl.appendChild(choiceEl); }

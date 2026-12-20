@@ -568,3 +568,7 @@ Artifact: publish_files with every game file (index.html, css, js, assets) in mo
 - Epic gains x1.5 (+3.5 dB) so its full stack (~-14.2 dB RMS) matches Guitar (-14.9) and Orchestra (-14.1).
 
 - Epic opener added: assets/music/layers/epic-simple.mp3 (from the re-exported ePIC_Simple_Guitar.wav, 32 s, -16 dB RMS), files.eS, gain 0.6 so it starts at the same level as Guitar's opener. Plays alone until move 8, then hands off to part 2.
+
+## Piece card + popup placement (Dec 20)
+- #pieceCard (after #nav): select a piece and it shows a 20x20 pixel-art portrait (PX_MAP left halves mirrored, PX_PAL light/dark palettes, PX_BG; cached canvas data URLs via portraitURL), name, role (PIECE_ROLE) + army, and that piece's How to play lines (GUIDE). Empty state: "Tap a piece...". Phone: under the board; desktop grid: right column (bigger portrait). renderPieceCard() runs at the start of render(). Portrait source maps: /home/claude/m/px/maps.py (preview with prev.py).
+- Choice popup (word bar): tries above, below, right, left of the tapped square; keeps the first fully on screen (visualViewport) that does not cover the selected piece, then clamps to the screen.
