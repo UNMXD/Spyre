@@ -616,3 +616,5 @@ Artifact: publish_files with every game file (index.html, css, js, assets) in mo
 
 ## Play style (Dec 20)
 - Engine FEAT_N 34 -> 36: f[34] STYLE_DEV (pieces out of their home rows: Black r>2, White r<6), f[35] STYLE_AGGR (pieces within 2 of the enemy Empress). EVAL_W[34]=24 (use all pieces 30), [35]=0 by default. The trainer never fits 34+; its Play style settings (Use all pieces 0-100, Aggression 0-100 -> weight x0.8, Opening variety = random first plies) write them into js/engine.js. Old 34-weight brains get padded with the current style on import.
+
+- Trainer sync is now self-healing: aborts any half-done rebase/merge, fetches, resets to origin/main, restores brains/trained, re-applies latest.json onto the current engine (only slots 0-33 except 19; style 34/35 from settings), commits and pushes HEAD:main. Tested against the exact conflict Bobby hit (diverged brain commit vs upstream engine change).

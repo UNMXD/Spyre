@@ -167,9 +167,21 @@ function writeBrain(W, round, match) {
   const brain = { round: round, date: new Date().toISOString(), weights: W, match: match };
   fs.writeFileSync(path.join(BRAINS, "round-" + round + ".json"), JSON.stringify(brain, null, 1));
   fs.writeFileSync(path.join(BRAINS, "latest.json"), JSON.stringify(brain, null, 1));
+  applyBrainToEngine(W);
+  stampIndex();
+}
+/* Put learned weights into js/engine.js as it is now: only the learned
+   slots (0-33) change; newer features and your style (34+) are kept. */
+function applyBrainToEngine(W) {
   let src = fs.readFileSync(ENGINE, "utf8");
-  src = src.replace(/var EVAL_W = \[[^\]]*\];/, "var EVAL_W = [" + W.join(",  ") + "];");
+  const m = src.match(/var EVAL_W = \[([^\]]*)\];/); if (!m) { return; }
+  const cur = m[1].split(",").map(v => +v);
+  const out = cur.map((v, i) => (i < 34 && i < W.length && i !== 19) ? W[i] : v);
+  if (out.length >= 36) { out[34] = Math.round(S.settings.useAllPieces * 0.8); out[35] = Math.round(S.settings.aggression * 0.8); }
+  src = src.replace(m[0], "var EVAL_W = [" + out.join(",  ") + "];");
   fs.writeFileSync(ENGINE, src);
+}
+function stampIndex() {
   const idx = path.join(ROOT, "index.html");
   try {
     const d = new Date(), pad = x => String(x).padStart(2, "0");
@@ -204,21 +216,38 @@ function applyStyle() {
 function git(args) {
   return new Promise(res => execFile(GIT, ["-C", ROOT].concat(args), { timeout: 120000 }, (err, out, errOut) => res({ ok: !err, out: (out || "") + (errOut || "") })));
 }
+/* Sync never leaves the repo broken: if GitHub has newer game files, it
+   takes them and re-applies the latest kept brain on top, then pushes. */
+async function repairRepo() {
+  const gd = path.join(ROOT, ".git");
+  if (fs.existsSync(path.join(gd, "rebase-merge")) || fs.existsSync(path.join(gd, "rebase-apply"))) { await git(["rebase", "--abort"]); log("Repaired an unfinished sync."); }
+  if (fs.existsSync(path.join(gd, "MERGE_HEAD"))) { await git(["merge", "--abort"]); }
+}
 async function sync(why) {
   live.phase = "Syncing to GitHub";
-  let r = await git(["add", "js/engine.js", "index.html", "brains/trained"]);
+  await repairRepo();
+  let latest = null;
+  try { latest = JSON.parse(fs.readFileSync(path.join(BRAINS, "latest.json"), "utf8")); } catch (e) {}
+  let r = await git(["fetch", "origin"]);
+  if (!r.ok) { log("Sync: can't reach GitHub right now (offline?). Will try again with the next kept brain."); return false; }
+  const keep = {};
+  try { fs.readdirSync(BRAINS).forEach(f => { keep[f] = fs.readFileSync(path.join(BRAINS, f)); }); } catch (e) {}
+  r = await git(["reset", "--hard", "origin/main"]);
+  if (!r.ok) { log("Sync: couldn't update from GitHub: " + r.out.trim().slice(0, 300)); return false; }
+  fs.mkdirSync(BRAINS, { recursive: true });
+  Object.keys(keep).forEach(f => fs.writeFileSync(path.join(BRAINS, f), keep[f]));
+  if (latest && Array.isArray(latest.weights)) { applyBrainToEngine(latest.weights); stampIndex(); } else { applyStyle(); }
+  await git(["add", "js/engine.js", "index.html", "brains/trained"]);
   r = await git(["commit", "-m", why || "Trainer: new brain"]);
   if (!r.ok && !/nothing to commit/.test(r.out)) { log("Sync: commit failed: " + r.out.trim().slice(0, 300)); return false; }
-  r = await git(["pull", "--rebase", "--autostash"]);
-  if (!r.ok) { log("Sync: pull failed (resolve in Git, then Sync now): " + r.out.trim().slice(0, 300)); return false; }
-  r = await git(["push"]);
-  if (!r.ok) { log("Sync: push failed (check you're signed in to GitHub): " + r.out.trim().slice(0, 300)); return false; }
+  r = await git(["push", "origin", "HEAD:main"]);
+  if (!r.ok) { log("Sync: push failed (check you're signed in to GitHub in GitHub Desktop): " + r.out.trim().slice(0, 300)); return false; }
   log("Synced to GitHub."); return true;
 }
 
 async function trainLoop() {
   live.running = true; live.stopping = false; live.startedAt = Date.now();
-  const cfg = S.settings; ensurePool(cfg.cores); applyStyle();
+  const cfg = S.settings; ensurePool(cfg.cores); await repairRepo(); applyStyle();
   log("Training started on " + cfg.cores + " cores.");
   try {
     while (!live.stopping) {
