@@ -5063,6 +5063,7 @@ if (typeof document !== "undefined") {
     if (!soundOn || !VO_SRC[kind]) { return; }
     var S = sfxCtx(); if (!S) { return; }
     function play(buf) { var src = S.ctx.createBufferSource(), g = S.ctx.createGain(); g.gain.value = 0.38; src.buffer = buf; src.connect(g); g.connect(S.out); src.start(S.ctx.currentTime + 0.03); }
+    if (voBuf[kind] === true) { return; }
     if (voBuf[kind]) { play(voBuf[kind]); return; }
     if (!voRaw[kind]) { return; }
     voRaw[kind].then(function (ab) { if (!ab) { return; } S.ctx.decodeAudioData(ab.slice(0), function (buf) { voBuf[kind] = buf; play(buf); }, function () {}); });
@@ -5132,8 +5133,23 @@ if (typeof document !== "undefined") {
   try { musicOn = localStorage.getItem("spyre_music") !== "off"; } catch (e) {}
   var mus = { raw: null, buf: {}, bufs: {}, readyT: {}, loadingT: {}, picked: false, ready: false, loading: false, playing: false, t0: 0, src: {}, g: {}, master: null,
     l2At: 6, war: false, warAt: null, lastPly: 0 };
+  function voWarm(S) { /* decode every voice line once; returns true when all are ready */
+    var ready = true;
+    Object.keys(VO_SRC).forEach(function (k) {
+      if (voBuf[k]) { return; }
+      ready = false;
+      if (voWarm.busy[k] || !voRaw[k]) { return; }
+      voWarm.busy[k] = true;
+      voRaw[k].then(function (ab) { if (!ab) { voBuf[k] = true; return; } S.ctx.decodeAudioData(ab.slice(0), function (buf) { voBuf[k] = buf; }, function () { voBuf[k] = true; }); });
+    });
+    return ready;
+  }
+  voWarm.busy = {};
   function musicLoad(S) {
+    if (!voWarm(S)) { return; } /* voices first: a big music decode must never hold up "Sacrifice!" */
     var tr = musicTrack;
+    /* Keep only the song that's playing in memory (decoded music is large). */
+    Object.keys(mus.bufs).forEach(function (id) { if (id !== tr && !mus.loadingT[id]) { mus.bufs[id] = {}; mus.readyT[id] = false; } });
     mus.bufs[tr] = mus.bufs[tr] || {}; mus.buf = mus.bufs[tr];
     if (mus.readyT[tr] || mus.loadingT[tr]) { return; }
     mus.loadingT[tr] = true;
@@ -5154,17 +5170,19 @@ if (typeof document !== "undefined") {
     var comp = ctx.createDynamicsCompressor(); comp.threshold.value = -12; comp.knee.value = 8; comp.ratio.value = 3; comp.attack.value = 0.02; comp.release.value = 0.3;
     /* effects: a low-pass filter for sweeps (wide open = no effect) and a
        delay send for echo throws (silent until musicThrow). */
-    mus.lp = ctx.createBiquadFilter(); mus.lp.type = "lowpass"; mus.lp.frequency.value = 20000; mus.lp.Q.value = 0.9;
-    mus.master.connect(mus.lp); mus.lp.connect(comp); comp.connect(S.out);
-    mus.dSend = ctx.createGain(); mus.dSend.gain.value = 0;
-    var dl = ctx.createDelay(2), fb = ctx.createGain(), dTone = ctx.createBiquadFilter();
-    dl.delayTime.value = Math.min(1.5, MUSIC_BAR * 3 / 16); fb.gain.value = 0.42; dTone.type = "lowpass"; dTone.frequency.value = 2600;
-    mus.lp.connect(mus.dSend); mus.dSend.connect(dl); dl.connect(dTone); dTone.connect(fb); fb.connect(dl); dTone.connect(comp);
+    /* (Dec 20) Reverb only: the filter and delay nodes are gone, they cost CPU for nothing. */
+    mus.lp = null; mus.dSend = null;
+    mus.master.connect(comp); comp.connect(S.out);
     /* big-moment reverb: a send that is silent until musicVerb() swells it */
     mus.wet = ctx.createGain(); mus.wet.gain.value = 0;
-    var cv = ctx.createConvolver(), len = Math.floor(ctx.sampleRate * 3.6), ir = ctx.createBuffer(2, len, ctx.sampleRate);
-    for (var ch = 0; ch < 2; ch++) { var d = ir.getChannelData(ch); for (var i = 0; i < len; i++) { d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.6); } }
-    cv.buffer = ir; mus.master.connect(mus.wet); mus.wet.connect(cv); cv.connect(comp);
+    if (!mus.ir || mus.ir.sampleRate !== ctx.sampleRate) {
+      var len = Math.floor(ctx.sampleRate * 3.6), ir = ctx.createBuffer(2, len, ctx.sampleRate);
+      for (var ch = 0; ch < 2; ch++) { var d = ir.getChannelData(ch); for (var i = 0; i < len; i++) { d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.6); } }
+      mus.ir = ir;
+    }
+    /* The convolver is the heaviest node: it is only wired in while a
+       reverb swell is actually sounding (musicVerb), then unplugged. */
+    var cv = ctx.createConvolver(); cv.buffer = mus.ir; mus.wet.connect(cv); cv.connect(comp); mus.cv = cv; mus.wetOn = false;
     mus.t0 = ctx.currentTime + 0.15;
     Object.keys(MUSIC_FILES).forEach(function (k) {
       var b = mus.buf[k], off = musicOffset(b);
@@ -5346,6 +5364,11 @@ if (typeof document !== "undefined") {
      reverb for a few bars, then dries back out. */
   function musicVerb(amount, when) {
     if (!mus.playing || !mus.wet || !sfx) { return; }
+    if (!mus.wetOn) { try { mus.master.connect(mus.wet); mus.wetOn = true; } catch (e) {} }
+    clearTimeout(mus.wetOff);
+    var wetMaster = mus.master, wetNode = mus.wet;
+    mus.wetOff = setTimeout(function () { if (mus.wet === wetNode) { try { wetMaster.disconnect(wetNode); } catch (e) {} mus.wetOn = false; } },
+      Math.max(0, ((when || 0) - sfx.ctx.currentTime)) * 1000 + 8 * MUSIC_BAR * 1000 + 4000);
     var t = Math.max(sfx.ctx.currentTime, when || 0), w = mus.wet.gain, cur = Math.max(w.value, 0);
     var peak = Math.max(cur, amount);
     w.cancelScheduledValues(t); w.setValueAtTime(cur, t);

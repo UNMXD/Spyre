@@ -592,3 +592,7 @@ Artifact: publish_files with every game file (index.html, css, js, assets) in mo
 - Epic: part 2 now takes over from Simple Guitar at move 3 (was 8), still on the next loop line with a clean cut.
 
 - Epic: Simple Guitar plays its 32 s loop once, then part 2 takes over on the next loop line (idx 2), whatever the move count. Clean cut, never both.
+
+## Performance + voice delay fix (Dec 20)
+- Voice lines were landing ~5 s late (on the next move): their first decode was queued behind the big music decodes. voWarm(S) now decodes every voice line before musicLoad starts any music.
+- Lag: removed the unused low-pass and delay nodes from the music graph; the 3.6 s reverb convolver is only wired in while a swell is sounding (musicVerb connects master->wet, unplugs ~8 bars + 4 s later); the reverb IR is built once (mus.ir). Only the playing song stays decoded in memory (others freed on load). Headless test: two 65-80 ms main-thread stalls at music start gone.
