@@ -94,6 +94,21 @@ function log(msg) { const line = new Date().toLocaleTimeString() + "  " + msg; l
 function save() { fs.writeFileSync(STATE_FILE, JSON.stringify(S, null, 2)); }
 
 function currentWeights() { const E = loadEngine(); return Array.from(E.EVAL_W); }
+/* Piece values: what the current brain thinks one of each piece is worth
+   on the board (its material weight; position bonuses come on top). */
+const PIECE_SLOTS = [["Gargoyle", 1], ["Templar", 2], ["Vanguard", 5], ["Archer", 0], ["Brute", 26], ["Wraith", 27], ["Mage", 4]];
+let pvCache = { mtime: 0, list: [] }, pvStart = null;
+function pieceValues() {
+  try {
+    const mt = fs.statSync(ENGINE).mtimeMs;
+    if (mt !== pvCache.mtime) {
+      const W = currentWeights();
+      pvCache = { mtime: mt, list: PIECE_SLOTS.map(([n, i]) => ({ name: n, value: Math.round(W[i] || 0) })).sort((a, b) => b.value - a.value) };
+      if (!pvStart) { pvStart = {}; pvCache.list.forEach(p => { pvStart[p.name] = p.value; }); }
+    }
+  } catch (e) {}
+  return pvCache.list.map(p => Object.assign({ start: pvStart ? pvStart[p.name] : p.value }, p));
+}
 
 /* Worker pool: jobs are split into small batches so Stop is quick. */
 let pool = [];
@@ -260,6 +275,7 @@ table{width:100%;border-collapse:collapse}td,th{padding:4px 6px;border-bottom:1p
 <label>Keep if new wins at least<input id="minEdge" type="number" step="0.01"></label>
 <label>Auto-sync to GitHub<input id="autoSync" type="checkbox" style="width:auto;margin-top:8px"></label>
 </div><div style="margin-top:10px"><button id="saveCfg" class="alt">Save settings</button></div></div>
+<div class="card"><b>Strongest pieces</b> <span class="sub">(what the current brain thinks one of each is worth; updates when a brain is kept)</span><div id="pv" style="margin-top:8px"></div></div>
 <div class="card"><b>Rounds</b><table id="hist"><tr><th>Round</th><th>New</th><th>Current</th><th>Draws</th><th>Win %</th><th></th></tr></table></div>
 <div class="card"><b>Log</b><pre id="log"></pre></div>
 <script>
@@ -272,7 +288,9 @@ $("meta").textContent=(s.total?s.done+" / "+s.total+" · ":"")+"Rounds done: "+s
 $("go").disabled=s.running;$("stop").disabled=!s.running;
 if(!loaded){F.forEach(k=>$(k).value=s.settings[k]);$("autoSync").checked=s.settings.autoSync;loaded=true;}
 $("hist").innerHTML="<tr><th>Round</th><th>New</th><th>Current</th><th>Draws</th><th>Win %</th><th></th></tr>"+s.history.slice().reverse().map(h=>"<tr><td>"+h.round+"</td><td>"+h.newWins+"</td><td>"+h.oldWins+"</td><td>"+h.draws+"</td><td>"+h.share+"%</td><td class='"+(h.kept?"k'>kept":"r'>rejected")+"</td></tr>").join("");
-$("log").textContent=s.log.join("\\n");}
+$("log").textContent=s.log.join("\\n");
+const mx=Math.max(1,...s.pieces.map(p=>Math.abs(p.value)));
+$("pv").innerHTML=s.pieces.map((p,i)=>{const d=p.value-p.start;return "<div style='display:flex;align-items:center;gap:10px;margin:3px 0'><span style='width:22px;color:#9a8f82'>"+(i+1)+".</span><span style='width:90px'>"+p.name+"</span><span style='flex:1;background:#2b2218;height:12px;border-radius:6px;overflow:hidden'><i style='display:block;height:100%;width:"+Math.max(2,Math.round(100*Math.max(0,p.value)/mx))+"%;background:"+(p.value<0?"#b98a7a":"#d9a531")+"'></i></span><span style='width:60px;text-align:right'>"+p.value+"</span><span style='width:70px;color:"+(d>0?"#7fd18a":d<0?"#b98a7a":"#6a6058")+"'>"+(d?((d>0?"+":"")+d):"")+"</span></div>";}).join("");}
 $("go").onclick=()=>api("/start",{});$("stop").onclick=()=>api("/stop",{});$("sync").onclick=()=>api("/sync",{});
 $("saveCfg").onclick=()=>{const b={};F.forEach(k=>b[k]=+$(k).value);b.autoSync=$("autoSync").checked;api("/settings",b);};
 tick();setInterval(tick,1000);
@@ -285,7 +303,7 @@ http.createServer((req, res) => {
   req.on("end", () => {
     const send = (o) => { res.writeHead(200, { "Content-Type": "application/json" }); res.end(JSON.stringify(o)); };
     if (req.url === "/" || req.url === "/index.html") { res.writeHead(200, { "Content-Type": "text/html" }); res.end(PAGE); return; }
-    if (req.url === "/state") { send(Object.assign({}, live, { round: S.round, history: S.history, settings: S.settings })); return; }
+    if (req.url === "/state") { send(Object.assign({}, live, { round: S.round, history: S.history, settings: S.settings, pieces: pieceValues() })); return; }
     if (req.method !== "POST") { res.writeHead(404); res.end(); return; }
     if (req.url === "/start") { if (!live.running) { trainLoop(); } send({ ok: true }); return; }
     if (req.url === "/stop") { if (live.running) { live.stopping = true; live.phase = "Stopping after this batch..."; } send({ ok: true }); return; }
