@@ -598,3 +598,7 @@ Artifact: publish_files with every game file (index.html, css, js, assets) in mo
 - Lag: removed the unused low-pass and delay nodes from the music graph; the 3.6 s reverb convolver is only wired in while a swell is sounding (musicVerb connects master->wet, unplugs ~8 bars + 4 s later); the reverb IR is built once (mus.ir). Only the playing song stays decoded in memory (others freed on load). Headless test: two 65-80 ms main-thread stalls at music start gone.
 
 - Tap fix: the clock calls render() every 250 ms and renderChoice rebuilt the pop-up buttons each time, so a press that spanned a tick lost its click (felt like needing a double click). renderChoice now only rewrites the buttons when their HTML changes (choiceEl._html).
+
+## Bot in a Web Worker (Dec 20)
+- The computer's search (simPickMove) used to run on the main thread and froze animations ~0.5-1 s after every move. Now js/botworker.js importScripts engine.js (same ?v stamp, from BOT_VER) and runs the search; game.js botThink(depth, win, ext, cb) posts board, color, seen, depth, window and the engine globals the game changes (EVAL_W, FORESIGHT_BAN, PYRE_LIT, RAISE_POOL, RING, SEARCH_EXT, SEARCH_PLY, SHOVE_BAN with current-board flag, since the engine matches it by board identity). Falls back to thinking on the main thread if workers fail or time out (15 s). Opening book still on the main thread. Headless: the 50-90 ms stall per bot reply is gone.
+- Add new engine globals the game mutates to the worker message.

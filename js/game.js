@@ -2306,6 +2306,37 @@ if (typeof document !== "undefined") {
     }
     return 500;
   }
+  /* The computer thinks in a background worker (js/botworker.js), so the
+     board, animations and clock never freeze while it searches. If workers
+     aren't available, it falls back to thinking right here. */
+  var BOT_VER = (function () { try { var m = (document.currentScript || {}).src.match(/\?.*$/); return m ? m[0] : ""; } catch (e) { return ""; } })();
+  var botWorker = null, botReq = 0, botCbs = {};
+  function botThinkHere(depth, win, ext) {
+    var keep = SEARCH_EXT; SEARCH_EXT = ext;
+    var m = null; try { m = simPickMove(board, turn, seen, depth, win, Math.random); } finally { SEARCH_EXT = keep; }
+    return m;
+  }
+  function botThink(depth, win, ext, cb) {
+    if (botWorker === null) {
+      try {
+        botWorker = new Worker("js/botworker.js" + BOT_VER);
+        botWorker.onmessage = function (e) { var f = botCbs[e.data.id]; delete botCbs[e.data.id]; if (f) { f(e.data.failed ? null : e.data.move, e.data.failed); } };
+        botWorker.onerror = function () { botWorker = false; var pend = botCbs; botCbs = {}; Object.keys(pend).forEach(function (k) { pend[k](null, true); }); };
+      } catch (e) { botWorker = false; }
+    }
+    if (!botWorker) { cb(botThinkHere(depth, win, ext)); return; }
+    var id = ++botReq, done = false, b0 = board, t0 = turn;
+    var fin = function (m, failed) {
+      if (done) { return; } done = true; clearTimeout(guard);
+      if (failed && board === b0 && turn === t0) { m = botThinkHere(depth, win, ext); } /* worker trouble: think here */
+      cb(m);
+    };
+    var guard = setTimeout(function () { delete botCbs[id]; fin(null, true); }, 15000);
+    botCbs[id] = fin;
+    botWorker.postMessage({ id: id, board: board, color: turn, seen: seen, depth: depth, win: win,
+      g: { EVAL_W: EVAL_W, FORESIGHT_BAN: FORESIGHT_BAN, PYRE_LIT: PYRE_LIT, RAISE_POOL: RAISE_POOL, RING: RING, SEARCH_EXT: ext, SEARCH_PLY: SEARCH_PLY,
+        SHOVE_BAN: SHOVE_BAN ? { fromR: SHOVE_BAN.fromR, fromC: SHOVE_BAN.fromC, tr: SHOVE_BAN.tr, tc: SHOVE_BAN.tc, current: SHOVE_BAN.board === board } : null } });
+  }
   function scheduleBot() {
     if (!botTurnNow() || gameOver) { return; }
     var seq = moveSeq, wantDelay = watchMode ? Math.max(700, thinkDelay()) : thinkDelay(), t0 = Date.now();
@@ -2329,18 +2360,14 @@ if (typeof document !== "undefined") {
           if (opts.length) { move = opts[Math.floor(Math.random() * opts.length)]; }
         }
       }
-      if (!move) {
-        if (botDiff === "easy" && !watchMode) {
-          SEARCH_EXT = false;
-          move = simPickMove(board, turn, seen, 2, Math.random() < 0.3 ? 120 : 35, Math.random);
-          SEARCH_EXT = true;
-        } else {
-          move = simPickMove(board, turn, seen, 3, 2, Math.random);
-        }
+      function play(move) {
+        /* Its real thinking time counts toward the human-feeling pause. */
+        var rest = Math.max(0, wantDelay - (Date.now() - t0));
+        if (move) { setTimeout(function () { if (gameOver || seq !== moveSeq || !botTurnNow()) { return; } doMove(move); }, rest); }
       }
-      /* Its real thinking time counts toward the human-feeling pause. */
-      var rest = Math.max(0, wantDelay - (Date.now() - t0));
-      if (move) { setTimeout(function () { if (gameOver || seq !== moveSeq || !botTurnNow()) { return; } doMove(move); }, rest); }
+      if (move) { play(move); return; }
+      if (botDiff === "easy" && !watchMode) { botThink(2, Math.random() < 0.3 ? 120 : 35, false, play); }
+      else { botThink(3, 2, true, play); }
     }, animWait());
   }
 
