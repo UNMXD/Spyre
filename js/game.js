@@ -3498,6 +3498,7 @@ if (typeof document !== "undefined") {
   var brainBtn = document.getElementById("brainBtn");
   var brainFile = document.getElementById("brainFile");
   function useBrain(data) {
+    if (data && Array.isArray(data.weights) && data.weights.length === 34) { data.weights = data.weights.concat([EVAL_W[34] || 0, EVAL_W[35] || 0]); } /* older brains: keep the current style */
     if (!data || !Array.isArray(data.weights) || data.weights.length !== FEAT_N ||
         data.weights.some(function (v) { return typeof v !== "number" || !isFinite(v); })) {
       return false;

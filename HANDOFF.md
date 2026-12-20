@@ -613,3 +613,6 @@ Artifact: publish_files with every game file (index.html, css, js, assets) in mo
 - When Bobby says a new brain was pushed: pull, then update the artifact with js/engine.js + index.html.
 
 - Trainer page: "Strongest pieces" panel ranks the current brain's material weight per piece (EVAL_W slots: archer 0, gargoyle 1, templar 2, mage 4 (old wall slot), vanguard 5, brute 26, wraith 27) with change since the trainer started. Current brain (pre-training): Wraith 528, Brute 450, Gargoyle 382, Templar 314, Vanguard 290, Archer 264, Mage -126 (stale: trained before the Mage had his current rules).
+
+## Play style (Dec 20)
+- Engine FEAT_N 34 -> 36: f[34] STYLE_DEV (pieces out of their home rows: Black r>2, White r<6), f[35] STYLE_AGGR (pieces within 2 of the enemy Empress). EVAL_W[34]=24 (use all pieces 30), [35]=0 by default. The trainer never fits 34+; its Play style settings (Use all pieces 0-100, Aggression 0-100 -> weight x0.8, Opening variety = random first plies) write them into js/engine.js. Old 34-weight brains get padded with the current style on import.
