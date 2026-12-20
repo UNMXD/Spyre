@@ -1508,3 +1508,6 @@ body.rewinding #board { filter: saturate(0.55) hue-rotate(-15deg) brightness(1.0
 #choice button.choiceCancel:active { background: #8e1b1b; }
 #choice button.choiceCancel .ico { color: #fff; width: 26px; height: 26px; }
 #choice:not(.bar) button.choiceCancel { display: flex; align-items: center; justify-content: center; }
+
+/* Templar: the crown on his shield is his Recall; gone once he's used it. */
+.piece.recalled .hgCrown { display: none; }

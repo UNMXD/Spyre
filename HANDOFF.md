@@ -605,3 +605,5 @@ Artifact: publish_files with every game file (index.html, css, js, assets) in mo
 
 - Piece card titles match the voice lines: Wraith "Petrify" (was Stone gaze), Mage "Petrify-proof".
 - The red cancel button now cancels the whole move: deselects the piece (and the card), so you pick again.
+
+- Templar shield now carries a small crown (.hgCrown, detail colour) = his Recall. Board pieces get class "recalled" when p.recalled, which hides it.

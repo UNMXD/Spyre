@@ -53,7 +53,9 @@ if (typeof document !== "undefined") {
       '<path d="M20 3.4 L33.4 7.4 V17.6 C33.4 25.4 27.8 30.2 20 32.2 ' +
       'C12.2 30.2 6.6 25.4 6.6 17.6 V7.4 Z" stroke-width="2.6"/>' +
       '<path d="M20 7 L29.8 9.9 V17.6 C29.8 23.4 25.8 27 20 28.6 ' +
-      'C14.2 27 10.2 23.4 10.2 17.6 V9.9 Z"' + DETAIL,
+      'C14.2 27 10.2 23.4 10.2 17.6 V9.9 Z"' + DETAIL +
+      /* His crown: his one Recall. It disappears from the shield once used. */
+      '<path class="hgCrown" d="M14.6 21 V14.2 L17.4 16.9 L20 12.6 L22.6 16.9 L25.4 14.2 V21 Z" fill="var(--detail)" stroke="none"/>',
     spear:
       '<path d="M20 3.5 L27.5 15 L22.6 15 V31 h-5.2 V15 L12.5 15 Z"/>' +
       '<path d="M13 21 h14 v2.8 H13 Z"/>' +
@@ -1852,7 +1854,7 @@ if (typeof document !== "undefined") {
             els.piece.className = "piece " + p.color + " " + p.type + (isHaunted ? " haunted" : "") +
               (rcLand && rcLand.r === r && rcLand.c === c && Date.now() < rcLand.until ? " " + (rcLand.cls || "rcDown") : "") +
               (inDanger ? " danger" : "") + (isCorneredQ ? " cornered" : "") +
-              " pop" + st.pop + (p.pinned ? " pinned" : "");
+              " pop" + st.pop + (p.pinned ? " pinned" : "") + (p.recalled ? " recalled" : "");
             /* A fresh pin shows when the arrow actually reaches the piece. */
             var pd = 0;
             if (p.pinned && lastMove && lastMove.kind === "shoot" && viewIndex === null) { /* arrow flight time */
