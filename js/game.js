@@ -1580,8 +1580,8 @@ if (typeof document !== "undefined") {
     infantry: [["move", "Charge", "Moves 1 or 2 squares in a line."], ["shove", "Shove", "Runs into a piece and shoves it 1."]],
     brute: [["move", "Step", "Steps 1, any way."], ["shove", "Heavy shove", "Shoves 1 piece, or a row of 2."]],
     archer: [["shoot", "Shot", "Fires straight or diagonal, at any distance."], ["shove", "Pin & push", "Knocks the target back 1 and pins it."], ["shield", "Templar block", "Arrows stop at Templars."]],
-    mage: [["raise", "Raise the dead", "Gives his life to bring a fallen piece back."], ["stone", "Stone-proof", "A Wraith can't petrify him."], ["move", "Step & shove", "Steps 1, shoves 1."]],
-    wraith: [["jump", "L-leap", "Leaps in an L, over anything."], ["stone", "Stone gaze", "Enemies straight beside it turn to stone."], ["noshove", "No hands", "Never shoves or pulls."]],
+    mage: [["raise", "Raise the dead", "Gives his life to bring a fallen piece back."], ["stone", "Petrify-proof", "A Wraith can't petrify him."], ["move", "Step & shove", "Steps 1, shoves 1."]],
+    wraith: [["jump", "L-leap", "Leaps in an L, over anything."], ["stone", "Petrify", "Enemies straight beside it turn to stone."], ["noshove", "No hands", "Never shoves or pulls."]],
     gargoyle: [["jump", "Jump 2", "Leaps 2 squares, over pieces."], ["pull", "Pull", "Steps back and drags a piece in."], ["sacrifice", "Sacrifice", "On the edge: drags an enemy down with him."]]
   };
   var CARD_ICON = {
@@ -3395,7 +3395,9 @@ if (typeof document !== "undefined") {
     if (!btn || !pendingChoice) { return; }
     var opt = pendingChoice.opts[Number(btn.getAttribute("data-i"))];
     pendingChoice = null;
-    if (btn.classList.contains("choiceCancel")) { render(); return; } /* close it; your piece stays selected */
+    if (btn.classList.contains("choiceCancel")) { /* cancel the whole move: nothing selected, pick again */
+      selected = null; selectedMoves = []; leapTargets = []; leapArm = null; cardAt = null; render(colorName(turn) + " to move", "Cancelled."); return;
+    }
     if (!opt) { return; }
     if (opt.move) { doMove(opt.move); return; }
     if (opt.select) { select(opt.select.r, opt.select.c); return; }

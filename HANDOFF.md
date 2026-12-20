@@ -602,3 +602,6 @@ Artifact: publish_files with every game file (index.html, css, js, assets) in mo
 ## Bot in a Web Worker (Dec 20)
 - The computer's search (simPickMove) used to run on the main thread and froze animations ~0.5-1 s after every move. Now js/botworker.js importScripts engine.js (same ?v stamp, from BOT_VER) and runs the search; game.js botThink(depth, win, ext, cb) posts board, color, seen, depth, window and the engine globals the game changes (EVAL_W, FORESIGHT_BAN, PYRE_LIT, RAISE_POOL, RING, SEARCH_EXT, SEARCH_PLY, SHOVE_BAN with current-board flag, since the engine matches it by board identity). Falls back to thinking on the main thread if workers fail or time out (15 s). Opening book still on the main thread. Headless: the 50-90 ms stall per bot reply is gone.
 - Add new engine globals the game mutates to the worker message.
+
+- Piece card titles match the voice lines: Wraith "Petrify" (was Stone gaze), Mage "Petrify-proof".
+- The red cancel button now cancels the whole move: deselects the piece (and the card), so you pick again.
