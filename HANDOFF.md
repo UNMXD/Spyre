@@ -626,3 +626,5 @@ Artifact: publish_files with every game file (index.html, css, js, assets) in mo
 - Three computer modes on the title screen: Squire (easy: EASY_W pre-training brain, depth 2, loose window), Knight (med: trained brain, depth 2, window 15), Sovereign (hard: trained brain, depth 3, window 2). spyre_diff stores easy/med/hard. Game now has Bobby's Round 3 brain (synced by his trainer).
 
 - Clock modes: 10 | 5+3 (data-timed 1), 10 | 10+3 (data-timed 2), Untimed (0), on the title screen and the online room picker. END_CLOCK_MIN is now a variable (5 or 10); spyre_timed stores 0/1/2; online start message carries endMin. How to play lists both.
+
+- Phones in landscape (touch, max-height 500px) get #rotateCover: "Turn your phone upright" over the game (web pages cannot lock rotation on iPhone; a CSS counter-rotation would break the phone layout media queries and the popup/drag coordinates). Tablets and desktops unaffected. The game keeps running underneath.

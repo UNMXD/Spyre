@@ -1511,3 +1511,18 @@ body.rewinding #board { filter: saturate(0.55) hue-rotate(-15deg) brightness(1.0
 
 /* Templar: the crown on his shield is his Recall; gone once he's used it. */
 .piece.recalled .hgCrown { display: none; }
+
+/* Phones turned sideways: Spyre is portrait-only, so cover the game and ask
+   to turn the phone back (a web page can't lock rotation on iPhone). Only
+   touch screens short enough to be a phone on its side; tablets and
+   desktops are unaffected. */
+#rotateCover { display: none; }
+@media (orientation: landscape) and (max-height: 500px) and (pointer: coarse) {
+  #rotateCover { display: flex; position: fixed; inset: 0; z-index: 99999; background: #0e0b09;
+    align-items: center; justify-content: center; text-align: center; color: #e9e1d6; }
+  #rotateCover p { font-family: "Grenze", Georgia, serif; font-size: 22px; letter-spacing: 0.08em; text-transform: uppercase; color: #d9a531; margin: 12px 0 4px; }
+  #rotateCover small { color: #9a8f82; font-size: 13px; }
+  #rotateCover svg { animation: rotHint 2.4s ease-in-out infinite; }
+}
+@keyframes rotHint { 0%, 30% { transform: rotate(90deg); } 60%, 100% { transform: rotate(0deg); } }
+@media (prefers-reduced-motion: reduce) { #rotateCover svg { animation: none; } }
