@@ -1573,6 +1573,22 @@ if (typeof document !== "undefined") {
   var PX_BG = {"w":["#9a7448","#6b4a2a"],"b":["#2a1640","#12091c"]};
   var PIECE_ROLE = { queen: "The objective", highguard: "Tank \u00b7 bodyguard", infantry: "Striker", spear: "Striker", brute: "Bruiser",
     archer: "Ranged control", mage: "Support", wraith: "Control \u00b7 disruptor", gargoyle: "Assassin \u00b7 utility" };
+  /* Short and simple, for a glance mid-game (the full rules live in How to play). */
+  var CARD_MOVES = {
+    queen: [["swap", "Protect her", "Never moves on her own. Lose her and you lose."], ["shove", "Moved by allies", "Your pieces can shove or swap her to safety."]],
+    highguard: [["swap", "Swap", "Trades places with his Empress beside him."], ["recall", "Recall", "Once a game: trades places with her from anywhere."], ["shield", "Shield", "Arrows stop at him. Steps 1, shoves 1."]],
+    infantry: [["move", "Charge", "Moves 1 or 2 squares in a line."], ["shove", "Shove", "Runs into a piece and shoves it 1."]],
+    brute: [["move", "Step", "Steps 1, any way."], ["shove", "Heavy shove", "Shoves 1 piece, or a row of 2."]],
+    archer: [["shoot", "Shot", "Fires straight or diagonal, at any distance."], ["shove", "Pin & push", "Knocks the target back 1 and pins it."], ["shield", "Templar block", "Arrows stop at Templars."]],
+    mage: [["raise", "Raise the dead", "Gives his life to bring a fallen piece back."], ["stone", "Stone-proof", "A Wraith can't petrify him."], ["move", "Step & shove", "Steps 1, shoves 1."]],
+    wraith: [["jump", "L-leap", "Leaps in an L, over anything."], ["stone", "Stone gaze", "Enemies straight beside it turn to stone."], ["noshove", "No hands", "Never shoves or pulls."]],
+    gargoyle: [["jump", "Jump 2", "Leaps 2 squares, over pieces."], ["pull", "Pull", "Steps back and drags a piece in."], ["sacrifice", "Sacrifice", "On the edge: drags an enemy down with him."]]
+  };
+  var CARD_ICON = {
+    shield: "<svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linejoin='round'><path d='M12 3l7 2.8V11c0 4.8-3 8.2-7 10-4-1.8-7-5.2-7-10V5.8z'/><path d='M12 8v8M8.8 11.5h6.4'/></svg>",
+    stone: "<svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linejoin='round'><rect x='4' y='4' width='16' height='16' rx='2'/><path d='M4 12l5-2 3 4 4-3 4 2M10 4l1 6'/></svg>",
+    noshove: "<svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2.2' stroke-linecap='round'><circle cx='12' cy='12' r='8.5'/><path d='M6 18L18 6'/></svg>"
+  };
   var pxCache = {};
   /* Frames, NES Punch-Out style: the head bobs a pixel (breathing), the
      eyes blink now and then, and gold or gem pixels glint. */
@@ -1620,14 +1636,16 @@ if (typeof document !== "undefined") {
     var key = p ? p.type + p.color : "";
     if (key === pieceCardKey) { return; }
     pieceCardKey = key;
-    if (!p) { pieceCardEl.className = "empty"; pieceCardEl.innerHTML = '<div class="pcArt"></div><div class="pcText"><small>Tap a piece to see who it is and how it moves.</small></div>'; return; }
+    if (!p) { pieceCardEl.className = "empty"; pieceCardEl.innerHTML = '<div class="pcArt"></div><div class="pcHead"><small class="pcRole">Tap a piece to see who it is and how it moves.</small></div>'; return; }
     var t = p.type === "spear" ? "infantry" : p.type;
-    var g = GUIDE.filter(function (x) { return x[0] === t; })[0];
-    var lines = g ? g[1].map(function (l) { return "<li>" + l[0] + "</li>"; }).join("") : "<li>" + (GUIDE_LINE[p.type] || "") + "</li>";
+    var lines = (CARD_MOVES[t] || []).map(function (l) {
+      return '<div class="pcRow"><span class="pcIco">' + (CARD_ICON[l[0]] || ACT_ICON[l[0]] || "") + '</span><span><b>' + l[1] + "</b><small>" + l[2] + "</small></span></div>";
+    }).join("");
     pieceCardEl.className = p.color === "w" ? "light" : "dark";
     pxAnim.t = 0; pxAnim.blinkAt = 12 + Math.floor(Math.random() * 10);
     pieceCardEl.innerHTML = '<div class="pcArt pcIn"><img alt="" data-type="' + p.type + '" data-color="' + p.color + '" src="' + portraitURL(p.type, p.color) + '"></div>' +
-      '<div class="pcText"><b>' + (NAME[p.type] || p.type) + '</b><small class="pcRole">' + (PIECE_ROLE[p.type] || "") + " \u00b7 " + (p.color === "w" ? "Light army" : "Dark army") + "</small><ul>" + lines + "</ul></div>";
+      '<div class="pcHead"><span class="pcSil"><span class="piece ' + p.color + " " + p.type + '">' + pieceSvg(p.type) + '</span></span><span><b class="pcName">' + (NAME[p.type] || p.type) + '</b><small class="pcRole">' + (PIECE_ROLE[p.type] || "") + "</small></span></div>" +
+      '<div class="pcRows">' + lines + "</div>";
   }
   function render(status, hint) {
     try { renderPieceCard(); } catch (e) {}
