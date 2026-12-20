@@ -5163,8 +5163,10 @@ if (typeof document !== "undefined") {
   };
   /* Soundtrack choice (menu): "random" (default) picks Orchestra or Guitar
      at random for each new game; or lock one in. */
-  var musicPref = "random";
-  try { var sp = localStorage.getItem("spyre_track"); if (sp === "random" || TRACKS[sp]) { musicPref = sp; } } catch (e) {}
+  /* Dec 20: Orchestra is the default and only song unless the player picks
+     another in the menu (new storage key, so the old Random default resets). */
+  var musicPref = "orchestra";
+  try { var sp = localStorage.getItem("spyre_track2"); if (sp === "random" || TRACKS[sp]) { musicPref = sp; } } catch (e) {}
   var musicTrack = musicPref === "random" ? (Math.random() < 0.5 ? "orchestra" : "guitar") : musicPref;
   function musicPickTrack() {
     var want = musicPref === "random" ? (Math.random() < 0.5 ? "orchestra" : "guitar") : musicPref;
@@ -5903,7 +5905,7 @@ if (typeof document !== "undefined") {
   function prefName(p) { return p === "random" ? "Random" : TRACKS[p].name; }
   trackBtn.textContent = "Soundtrack: " + prefName(musicPref);
   trackBtn.addEventListener("click", function () {
-    var ids = ["random", "orchestra", "guitar", "epic"], next = ids[(ids.indexOf(musicPref) + 1) % ids.length];
+    var ids = ["orchestra", "guitar", "epic", "random"], next = ids[(ids.indexOf(musicPref) + 1) % ids.length];
     musicPref = next;
     var want = next === "random" ? musicTrack : next; /* Random keeps the current song until the next game */
     if (want !== musicTrack) {
@@ -5912,7 +5914,7 @@ if (typeof document !== "undefined") {
     }
     mus.picked = true;
     this.textContent = "Soundtrack: " + prefName(next);
-    try { localStorage.setItem("spyre_track", next); } catch (e) {}
+    try { localStorage.setItem("spyre_track2", next); } catch (e) {}
   });
   document.getElementById("sound").textContent = soundOn ? "Sound: on" : "Sound: off";
   document.getElementById("sound").addEventListener("click", function () {
