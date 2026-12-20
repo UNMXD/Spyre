@@ -620,3 +620,5 @@ Artifact: publish_files with every game file (index.html, css, js, assets) in mo
 - Trainer sync is now self-healing: aborts any half-done rebase/merge, fetches, resets to origin/main, restores brains/trained, re-applies latest.json onto the current engine (only slots 0-33 except 19; style 34/35 from settings), commits and pushes HEAD:main. Tested against the exact conflict Bobby hit (diverged brain commit vs upstream engine change).
 
 - Applied Bobby's trainer Round 1 brain (won 201-74 vs the old brain) to js/engine.js slots 0-33 (19 kept), style 34/35 kept (24, 0).
+
+- Easy mode (botDiff "easy", the default) now plays with EASY_W in game.js: the brain from before Bobby's trainer (git 97eb770~1), style 0. botBrain() feeds it to the worker (g.EVAL_W) and the main-thread fallback. Hard keeps the trained EVAL_W from engine.js. Bot-usage check (12 games, Round 2 brain): Mage moved 55/708 times, Raise the dead played 21 times, so the Mage IS used; his negative value means an unspent Mage, not an unused one.

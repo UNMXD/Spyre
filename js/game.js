@@ -2313,9 +2313,13 @@ if (typeof document !== "undefined") {
      aren't available, it falls back to thinking right here. */
   var BOT_VER = (function () { try { var m = (document.currentScript || {}).src.match(/\?.*$/); return m ? m[0] : ""; } catch (e) { return ""; } })();
   var botWorker = null, botReq = 0, botCbs = {};
+  /* Easy plays with the brain from before Bobby's trainer (it lost 201-74 to
+     Round 1): real game sense, just less refined. No play style. */
+  var EASY_W = [263.53, 381.76, 313.86, 0.0, -126.27, 290.14, -24.75, -17.29, -97.2, 123.45, -68.11, -471.44, 34.49, 89.24, 352.03, 192.3, 164.28, 146.33, 0.19, 1.6, -1.97, 118.58, 194.97, -94.03, 20.46, -197.43, 450.08, 527.83, -80.06, -13.08, -65.59, 82.27, 161.98, 45.76, 0, 0];
+  function botBrain() { return botDiff === "easy" && !watchMode ? EASY_W : EVAL_W; }
   function botThinkHere(depth, win, ext) {
-    var keep = SEARCH_EXT; SEARCH_EXT = ext;
-    var m = null; try { m = simPickMove(board, turn, seen, depth, win, Math.random); } finally { SEARCH_EXT = keep; }
+    var keep = SEARCH_EXT, keepW = EVAL_W; SEARCH_EXT = ext; EVAL_W = botBrain();
+    var m = null; try { m = simPickMove(board, turn, seen, depth, win, Math.random); } finally { SEARCH_EXT = keep; EVAL_W = keepW; }
     return m;
   }
   function botThink(depth, win, ext, cb) {
@@ -2336,7 +2340,7 @@ if (typeof document !== "undefined") {
     var guard = setTimeout(function () { delete botCbs[id]; fin(null, true); }, 15000);
     botCbs[id] = fin;
     botWorker.postMessage({ id: id, board: board, color: turn, seen: seen, depth: depth, win: win,
-      g: { EVAL_W: EVAL_W, FORESIGHT_BAN: FORESIGHT_BAN, PYRE_LIT: PYRE_LIT, RAISE_POOL: RAISE_POOL, RING: RING, SEARCH_EXT: ext, SEARCH_PLY: SEARCH_PLY,
+      g: { EVAL_W: botBrain(), FORESIGHT_BAN: FORESIGHT_BAN, PYRE_LIT: PYRE_LIT, RAISE_POOL: RAISE_POOL, RING: RING, SEARCH_EXT: ext, SEARCH_PLY: SEARCH_PLY,
         SHOVE_BAN: SHOVE_BAN ? { fromR: SHOVE_BAN.fromR, fromC: SHOVE_BAN.fromC, tr: SHOVE_BAN.tr, tc: SHOVE_BAN.tc, current: SHOVE_BAN.board === board } : null } });
   }
   function scheduleBot() {
