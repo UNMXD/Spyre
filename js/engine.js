@@ -362,6 +362,21 @@ function baseMoves(board, color) {
           }
         }
       }
+      /* Gargoyle jump: exactly 2 squares in any straight line, over a piece
+         or an empty square, onto an empty square. Never over the Spyre: it
+         would swallow him, same as when he's thrown in. */
+      if (p.type === "gargoyle") {
+        for (i = 0; i < ALL_DIRS.length; i++) {
+          var jR = r + 2 * ALL_DIRS[i][0], jC = c + 2 * ALL_DIRS[i][1];
+          var midR = r + ALL_DIRS[i][0], midC = c + ALL_DIRS[i][1];
+          if (inside(jR, jC) && !isCorner(jR, jC) && !board[jR][jC] && !(PYRE_LIT && ((jR === 4 && jC === 4) || (midR === 4 && midC === 4)))) {
+            moves.push({ fromR: r, fromC: c, toR: jR, toC: jC, kind: "move", jump: true });
+          }
+        }
+      }
+      /* Gargoyle on the edge: any square around him is off the board. */
+      var gEdge = false;
+      if (p.type === "gargoyle") { for (i = 0; i < ALL_DIRS.length; i++) { if (drop(r + ALL_DIRS[i][0], c + ALL_DIRS[i][1])) { gEdge = true; } } }
       /* Actions against adjacent pieces. */
       for (i = 0; i < ALL_DIRS.length; i++) {
         dr = ALL_DIRS[i][0]; dc = ALL_DIRS[i][1];
@@ -369,7 +384,7 @@ function baseMoves(board, color) {
         if (!inside(tr, tc)) { continue; }
         target = board[tr][tc];
         /* Gargoyles fly: he can also jump over the pyre. */
-        if (!target && p.type === "gargoyle" && PYRE_LIT && tr === 4 && tc === 4) {
+        if (false && !target && p.type === "gargoyle" && PYRE_LIT && tr === 4 && tc === 4) { /* replaced by the 2-square jump above */
           var pjR = tr + dr, pjC = tc + dc;
           if (inside(pjR, pjC) && !isCorner(pjR, pjC) && !board[pjR][pjC]) {
             moves.push({ fromR: r, fromC: c, toR: pjR, toC: pjC, kind: "move", jump: true });
@@ -396,7 +411,7 @@ function baseMoves(board, color) {
           /* Jump: he leaps over any one adjacent piece, friend or enemy,
              to the empty square directly behind it. */
           var gjR = tr + dr, gjC = tc + dc;
-          if (inside(gjR, gjC) && !isCorner(gjR, gjC) && !board[gjR][gjC]) {
+          if (false && inside(gjR, gjC) && !isCorner(gjR, gjC) && !board[gjR][gjC]) {
             moves.push({ fromR: r, fromC: c, toR: gjR, toC: gjC, kind: "move", jump: true });
           }
           /* Enemies can never move a Wall: no pull on an enemy Wall
@@ -413,7 +428,11 @@ function baseMoves(board, color) {
           if (canPull) {
             moves.push({ fromR: r, fromC: c, toR: retreatR, toC: retreatC,
                          kind: "pull", targetR: tr, targetC: tc });
-          } else if (drop(retreatR, retreatC) && target.color !== color) {
+          }
+          /* Sacrifice (Dec 20): standing on any edge, or with the Spyre
+             right behind him, he goes over and drags an enemy beside him
+             down with him, whichever way it stands. */
+          if (target.color !== color && (gEdge || drop(retreatR, retreatC))) {
             /* Sacrifice: with an edge, a gap or the pyre right behind him, he
                goes down and drags the enemy with him. */
             /* ...or with the pyre right behind him: he dives into the fire
@@ -723,10 +742,7 @@ function simEmpressThreat(board, q, qcolor) {
     if (a1 && a1.color === foe) {
       if (a1.type === "spear" || a1.type === "infantry" || a1.type === "brute" || a1.type === "highguard" || a1.type === "gargoyle") { hit(-dr, -dc, 1); }
       /* Gargoyle on the edge, no room behind him: he can drag her over. */
-      if (a1.type === "gargoyle" && edgeDist(q.r + dr, q.c + dc) === 0) {
-        var gr = q.r + 2 * dr, gc = q.c + 2 * dc;
-        if (drop(gr, gc) || board[gr][gc]) { threat += 950; }
-      }
+      if (a1.type === "gargoyle" && edgeDist(q.r + dr, q.c + dc) === 0) { threat += 950; }
     }
     /* Templar pushing a line with her in it (up to 3 pieces). */
     var n = 1, rr = q.r + dr, rc = q.c + dc, blocked = false;
