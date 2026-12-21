@@ -122,7 +122,11 @@ function linkedMage(board, r, c) {
 }
 /* Mage ward (Dec 21): an ally straight beside a Mage (not diagonal) can't be
    petrified. A pinned Mage can't ward, the same way a pinned Wraith can't petrify. */
+/* Dec 21 (later): Ward removed from the Mage at Bobby's request. Kept off by
+   this switch so it can come back; the shield badge and gaze effects follow it. */
+var MAGE_WARD = false;
 function mageWard(board, r, c) {
+  if (!MAGE_WARD) { return null; }
   var q = board[r][c]; if (!q) { return null; }
   for (var i = 0; i < 4; i++) {
     var mr = r + [1, -1, 0, 0][i], mc = c + [0, 0, 1, -1][i], m = inside(mr, mc) && board[mr][mc];
