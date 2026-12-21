@@ -120,7 +120,17 @@ function linkedMage(board, r, c) {
   } }
   return null;
 }
-function warded(board, r, c) { return !!linkedMage(board, r, c); }
+/* Mage ward (Dec 21): an ally straight beside a Mage (not diagonal) can't be
+   petrified. A pinned Mage can't ward, the same way a pinned Wraith can't petrify. */
+function mageWard(board, r, c) {
+  var q = board[r][c]; if (!q) { return null; }
+  for (var i = 0; i < 4; i++) {
+    var mr = r + [1, -1, 0, 0][i], mc = c + [0, 0, 1, -1][i], m = inside(mr, mc) && board[mr][mc];
+    if (m && m.type === "mage" && m.color === q.color && !m.pinned) { return { r: mr, c: mc }; }
+  }
+  return null;
+}
+function warded(board, r, c) { return !!linkedMage(board, r, c) || !!mageWard(board, r, c); }
 function haunted(board, r, c, color, depth) {
   var p0 = board[r][c];
   if (p0 && (p0.type === "wraith" || p0.type === "wall" || p0.type === "queen" || p0.type === "mage")) { return false; } /* the Mage is immune too */ /* Wraiths, Walls and the Empress (who never moves anyway) are never petrified */

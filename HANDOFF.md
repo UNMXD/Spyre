@@ -635,3 +635,10 @@ Artifact: publish_files with every game file (index.html, css, js, assets) in mo
 - Menu row #skinBtn "Board: Classic/Frozen" (localStorage spyre_skin). body.skin-frozen restyles every square state in ice (frost + cracks + glint, edge stripes, last/selected, stone tiles; corners stay black). #snowFx canvas on the board: 70 flakes, requestAnimationFrame, skips work while the page is hidden, off with prefers-reduced-motion. Cosmetic only; candidate for a $1 skin.
 
 - Trainer: rounds 4-8 were rejected (plateau). Added Learning step (default 0.35): new brain = current + step x (fit - current) instead of jumping all the way to the fit, so it improves in small steps instead of learning noise. Fixed the phase label sticking on "Syncing to GitHub" after Sync now.
+
+## Mage ward (Dec 21)
+- engine mageWard(board,r,c): an ally straight beside an unpinned friendly Mage cannot be petrified (warded() = old link OR mageWard). Pins unaffected (Bobby unsure; ask before adding).
+- renderGaze draws repelled gazes: a faint short gaze from the Wraith breaking on a bright gold shield arc at the edge of the warded square, with sparks (.gzWard, .gzSpark). No square colours.
+- Mage card: Raise the dead / Ward / Petrify-proof. How to play: new Ward line with a diagram; DESC updated.
+- Puzzles: all 21 still solvable; hints for Sacrifice! and Recall! updated to the new rules.
+- Note: the trainer brain was trained without the ward; let it run a few rounds so it learns it.
