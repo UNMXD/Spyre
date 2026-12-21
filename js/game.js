@@ -4804,7 +4804,8 @@ if (typeof document !== "undefined") {
       var ctx = S.ctx, g = ctx.createGain(); g.gain.value = 1.4;
       var lim = ctx.createDynamicsCompressor(); lim.threshold.value = -4; lim.knee.value = 2; lim.ratio.value = 12; lim.attack.value = 0.003; lim.release.value = 0.25;
       var out = ctx.createGain(); lim.connect(out); out.connect(ctx.destination); endOut = out;
-      var V = [{ dry: 1, wet: 0, len: 0 }, { dry: 1, wet: 0.3, len: 2.4, k: 2 }, { dry: 0.85, wet: 0.65, len: 4.5, k: 1.5 }, { dry: 0.45, wet: 1.05, len: 8, k: 1.1 }][Math.floor(Math.random() * 4)];
+      /* dry stays (near) full on every roll so the first note always hits; the reverb only adds on top (no fade-in feel) */
+      var V = [{ dry: 1, wet: 0, len: 0 }, { dry: 1, wet: 0.3, len: 2.4, k: 2 }, { dry: 1, wet: 0.6, len: 4.5, k: 1.5 }, { dry: 0.9, wet: 0.95, len: 8, k: 1.1 }][Math.floor(Math.random() * 4)];
       var dry = ctx.createGain(); dry.gain.value = V.dry; src.connect(g); g.connect(dry); dry.connect(lim);
       if (V.wet) {
         var len = V.len * (0.85 + Math.random() * 0.3), sr = ctx.sampleRate, n = Math.floor(sr * len), pre = Math.floor(sr * 0.03), ir = ctx.createBuffer(2, n, sr);

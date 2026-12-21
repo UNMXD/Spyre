@@ -651,3 +651,4 @@ Artifact: publish_files with every game file (index.html, css, js, assets) in mo
 - stopEndTheme() now also fades the output (endOut) over 0.3 s, so a drenched tail doesn't ring on into the menu.
 - Note: the reversed game-start intro (INTRO_ON=false) also uses this file if it is ever turned back on.
 - Stamp ?v=12210840.
+- (Dec 21, later) Bobby heard a fade-in on the ending: it came from the reverb rolls lowering the dry signal (0.85 / 0.45), so the opening hit soft while the hall built up. Dry now stays full (none/some/a lot 1.0, drenched 0.9); only the wet amount varies (0 / 0.3 / 0.6 / 0.95). No fade-in anywhere on the ending. Stamp ?v=12210845.
