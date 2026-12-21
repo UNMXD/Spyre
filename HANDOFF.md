@@ -677,3 +677,4 @@ Artifact: publish_files with every game file (index.html, css, js, assets) in mo
 - Bots, 40 games: W19 B21, 4 fire shots (2 knocked a piece off); rare because most games end before the Spyre opens.
 - Stamp ?v=12211200.
 - (Dec 21) Move markers on stone squares: the faint grey ring/dot (rgba(0,0,0,0.16)) vanished on the grey .stoneTile, so Bobby couldn't see that his Brute could push a row starting with his own petrified Gargoyle. On .sq.stoneTile markers are now a dark ring/dot with a pale outline. (The push was always legal.) Wobbling pieces = "danger": the enemy can knock them off next move (findDanger). Stamp ?v=12211205.
+- (Dec 21) Danger wobble removed (DANGER_HINT = false): Bobby wants players to spot threats themselves; the Empress's red "cornered" warning is the only danger hint. A red "!" badge was tried and dropped. Stamp ?v=12211210.

@@ -1891,7 +1891,9 @@ if (typeof document !== "undefined") {
           (lmHot[r + "," + c] ? (lastHot ? " last lastHot" : " last") : lmFrom[r + "," + c] ? (lastHot ? " lastFrom" : " last") : "");
         if (st.cls !== cls) { st.cls = cls; els.btn.className = cls; }
         var isHaunted = p && p.type !== "queen" && haunted(board, r, c, p.color);
-        var inDanger = !!(p && dangerSet[r + "," + c] && p.type !== "queen");
+        /* Dec 21: the danger wobble is off. Bobby: spotting the threat yourself is the point. */
+        var DANGER_HINT = false;
+        var inDanger = !!(DANGER_HINT && p && dangerSet[r + "," + c] && p.type !== "queen");
         var isCorneredQ = !!(p && p.type === "queen" && tt && tt.r === r && tt.c === c);
         /* Warded: a Wraith is beside it but its Mage stops the petrify. */
         var isWarded = !!(p && !isHaunted && p.type !== "queen" && p.type !== "mage" && p.type !== "wraith" && mageWard(board, r, c) && haunted0(board, r, c));
