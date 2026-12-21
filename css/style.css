@@ -834,6 +834,10 @@
   .sq.dk.last, .sq.dk.edge.last, .sq.dk.selected, .sq.dk.peeked { background: #c19a4c; }
   .sq.edge { background: repeating-linear-gradient(135deg, #f0d9b5 0 5px, #d9c09a 5px 7px); }
   .sq.dk.edge { background: repeating-linear-gradient(135deg, #b58863 0 5px, #93694a 5px 7px); }
+  /* Dec 21: on a stone (petrified) square the faint grey markers vanished
+     against the grey tile, so they get a dark ring with a pale outline there. */
+  .sq.stoneTile .ring { border-color: rgba(20,16,12,0.7) !important; box-shadow: 0 0 0 2px rgba(255,255,255,0.75), inset 0 0 0 2px rgba(255,255,255,0.75); }
+  .sq.stoneTile .dot { background: rgba(20,16,12,0.7) !important; box-shadow: 0 0 0 2px rgba(255,255,255,0.75); }
   .sq.edge.soon { background: repeating-linear-gradient(135deg, #f0d9b5 0 3px, #d6b88f 3px 6px); }
   .sq.dk.edge.soon { background: repeating-linear-gradient(135deg, #b58863 0 3px, #7a5538 3px 6px); }
   /* Corners and fallen squares are not part of the tower: they show the page behind. */
