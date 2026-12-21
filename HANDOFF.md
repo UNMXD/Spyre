@@ -665,3 +665,6 @@ Artifact: publish_files with every game file (index.html, css, js, assets) in mo
 - Card fit checked at 430x860, 390x844 (all fit) and 390x780 (same four cards clip under the toolbar as before this change; pre-existing).
 - Orchestra: part 5 (Bobby: it seemed to fade in and cut off the first guitar chord). Its strums start ~35 ms before the bar line and the old entry ramped up 40 ms before the line over 50 ms. Now it enters on the next 4-bar line after move 5 (was 8), fully on 80 ms before the line (5 ms ramp). Hard entries in the evolving scenes use the same 80 ms / 5 ms timing.
 - Stamp ?v=12211125.
+
+## Ideas file (Dec 21)
+- IDEAS.md holds designs Bobby wants kept but not built: Chaos mode with champion select, the Hellfire cannon and the Grappling goblin. Read it before building any of them, and ask Bobby first.
