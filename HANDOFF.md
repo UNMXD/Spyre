@@ -644,3 +644,10 @@ Artifact: publish_files with every game file (index.html, css, js, assets) in mo
 - Note: the trainer brain was trained without the ward; let it run a few rounds so it learns it.
 
 - Ward indicator simplified (Bobby: arcs were confusing): no arcs/sparks; a piece the Mage is protecting gets a small shield badge (.piece.warded::before, gold light / violet dark) only while an enemy Wraith is beside it. pieceKey now also tracks :ward and :rc (Recall crown).
+
+## New ending song with random reverb (Dec 21)
+- assets/music/end-theme.mp3 replaced with Bobby's End.wav (10 s, 160 kbps; old one in git history). It is ~7 dB quieter than the old one, so endTheme() lifts it (gain 1.4) into a fast limiter (DynamicsCompressor -4 dB, 12:1).
+- Each game over rolls its reverb at random (1 in 4 each): none; some (wet 0.3, ~2.4 s); a lot (dry 0.85, wet 0.65, ~4.5 s); drenched (dry 0.45, wet 1.05, ~8 s long tail). Hall length +/-15% and its brightness (low-pass 4.5-8.5 kHz) vary too. Rendered levels: all four within ~2.5 dB RMS, peaks below 0 dB; drenched rings ~3 s past the song.
+- stopEndTheme() now also fades the output (endOut) over 0.3 s, so a drenched tail doesn't ring on into the menu.
+- Note: the reversed game-start intro (INTRO_ON=false) also uses this file if it is ever turned back on.
+- Stamp ?v=12210840.

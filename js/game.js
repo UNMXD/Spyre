@@ -4789,7 +4789,7 @@ if (typeof document !== "undefined") {
       });
     } catch (e) { endLoading = false; }
   }
-  var endSrc = null;
+  var endSrc = null, endOut = null;
   function endTheme(S, t) {
     stopIntro();
     /* Let the gameplay music fade out first, then the ending song starts. */
@@ -4798,11 +4798,31 @@ if (typeof document !== "undefined") {
       if (onTitle()) { return; } /* left for the menu before it started */
       if (endSrc) { try { endSrc.stop(); } catch (e) {} }
       var src = S.ctx.createBufferSource(); src.buffer = b;
-      var g = S.ctx.createGain(); g.gain.value = 0.9; src.connect(g); g.connect(S.ctx.destination);
-      src.start(Math.max(t, S.ctx.currentTime)); endSrc = src;
+      /* Dec 21 ending (10 s): it is quieter than the old one, so it is lifted
+         and caught by a limiter. Each death rolls its reverb at random:
+         none, some, a lot, or drenched (mostly wet, long hall). */
+      var ctx = S.ctx, g = ctx.createGain(); g.gain.value = 1.4;
+      var lim = ctx.createDynamicsCompressor(); lim.threshold.value = -4; lim.knee.value = 2; lim.ratio.value = 12; lim.attack.value = 0.003; lim.release.value = 0.25;
+      var out = ctx.createGain(); lim.connect(out); out.connect(ctx.destination); endOut = out;
+      var V = [{ dry: 1, wet: 0, len: 0 }, { dry: 1, wet: 0.3, len: 2.4, k: 2 }, { dry: 0.85, wet: 0.65, len: 4.5, k: 1.5 }, { dry: 0.45, wet: 1.05, len: 8, k: 1.1 }][Math.floor(Math.random() * 4)];
+      var dry = ctx.createGain(); dry.gain.value = V.dry; src.connect(g); g.connect(dry); dry.connect(lim);
+      if (V.wet) {
+        var len = V.len * (0.85 + Math.random() * 0.3), sr = ctx.sampleRate, n = Math.floor(sr * len), pre = Math.floor(sr * 0.03), ir = ctx.createBuffer(2, n, sr);
+        for (var ch = 0; ch < 2; ch++) { var d = ir.getChannelData(ch), sm = 0; for (var i = pre; i < n; i++) { sm = sm * 0.35 + (Math.random() * 2 - 1) * 0.65; d[i] = sm * Math.pow(1 - (i - pre) / (n - pre), V.k); } }
+        var cv = ctx.createConvolver(); cv.buffer = ir;
+        var tone = ctx.createBiquadFilter(); tone.type = "lowpass"; tone.frequency.value = 4500 + Math.random() * 4000;
+        var wet = ctx.createGain(); wet.gain.value = V.wet;
+        g.connect(cv); cv.connect(tone); tone.connect(wet); wet.connect(lim);
+      }
+      src.start(Math.max(t, ctx.currentTime)); endSrc = src;
     });
   }
-  function stopEndTheme() { if (endSrc) { try { endSrc.stop(); } catch (e) {} endSrc = null; } stopIntro(); }
+  function stopEndTheme() {
+    if (endSrc) { try { endSrc.stop(); } catch (e) {} endSrc = null; }
+    /* fade the reverb tail too, so a drenched ending doesn't ring on into the menu */
+    if (endOut) { try { var n = endOut.context.currentTime; endOut.gain.cancelScheduledValues(n); endOut.gain.setValueAtTime(endOut.gain.value, n); endOut.gain.linearRampToValueAtTime(0, n + 0.3); } catch (e) {} endOut = null; }
+    stopIntro();
+  }
   /* Intro: "The Empress Has Fallen" played backwards as each game begins,
      swelling up toward the first move. */
   var introBuf = null, introSrc = null, introGain = null, introHall = null;
