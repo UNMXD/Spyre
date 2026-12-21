@@ -1610,19 +1610,34 @@ if (typeof document !== "undefined") {
     archer: "Ranged control", mage: "Support", wraith: "Control \u00b7 disruptor", gargoyle: "Assassin \u00b7 utility" };
   /* Short and simple, for a glance mid-game (the full rules live in How to play). */
   var CARD_MOVES = {
-    queen: [["swap", "Protect her", "Never moves on her own. Lose her and you lose."], ["shove", "Moved by allies", "Your pieces can shove or swap her to safety."]],
-    highguard: [["swap", "Swap", "Trades places with his Empress beside him."], ["recall", "Recall", "Once a game: trades places with her from anywhere."], ["shield", "Shield", "Arrows stop at him. Steps 1, shoves 1."]],
+    queen: [["shove", "Moved by allies", "Your pieces can shove or swap her to safety."], ["swap", "Protect her", "Lose her and you lose."]],
+    highguard: [["recall", "Recall", "Once a game: swaps with her from anywhere."], ["swap", "Swap", "Swaps with her when beside her."], ["shield", "Shield", "Arrows stop at him."]],
     infantry: [["move", "Charge", "Moves 1 or 2 squares in a line."], ["shove", "Shove", "Runs into a piece and shoves it 1."]],
-    brute: [["move", "Step", "Steps 1, any way."], ["shove", "Heavy shove", "Shoves 1 piece, or a row of 2."]],
-    archer: [["shoot", "Shot", "Fires straight or diagonal, at any distance."], ["shove", "Pin & push", "Knocks the target back 1 and pins it."], ["shield", "Templar block", "Arrows stop at Templars."]],
+    brute: [["shove", "Heavy shove", "Shoves 1 piece, or a row of 2."], ["move", "Step", "Steps 1, any way."]],
+    archer: [["shoot", "Shot", "Fires straight or diagonal, at any distance."], ["shove", "Pin & push", "Knocks the target back 1 and pins it."]],
     mage: [["raise", "Raise the dead", "Gives his life to bring a fallen piece back."], ["stone", "Petrify-proof", "A Wraith can't petrify him."], ["move", "Step & shove", "Steps 1, shoves 1."]],
-    wraith: [["jump", "L-leap", "Leaps in an L, over anything."], ["stone", "Petrify", "Enemies straight beside it turn to stone."], ["noshove", "No hands", "Never shoves or pulls."]],
-    gargoyle: [["jump", "Jump 2", "Leaps 2 squares, over pieces."], ["pull", "Pull", "Steps back and drags a piece in."], ["sacrifice", "Sacrifice", "On the edge: drags an enemy down with him."]]
+    wraith: [["stone", "Petrify", "Enemies straight beside it turn to stone."], ["jump", "L-leap", "Leaps in an L, over anything."]],
+    gargoyle: [["sacrifice", "Sacrifice", "On the edge: drags an enemy down with him."], ["jump", "Jump 2", "Leaps 2 squares, over pieces."], ["pull", "Pull", "Steps back and drags a piece in."]]
+  };
+  /* The first row of each card is the piece's special (highlighted); the
+     Empress has none. One short weakness line sits at the bottom, muted. */
+  var CARD_SPECIAL = { highguard: 1, infantry: 1, brute: 1, archer: 1, mage: 1, wraith: 1, gargoyle: 1 };
+  var CARD_WEAK = {
+    queen: "Can't move on her own.",
+    highguard: "Slow, and can still be shoved.",
+    infantry: "Straight lines only.",
+    brute: "Slow. Arrows and Wraiths stop him.",
+    archer: "Templars and his own pieces block it.",
+    mage: "Raising costs his life.",
+    wraith: "Never shoves or pulls.",
+    gargoyle: "Sacrifice costs his life."
   };
   var CARD_ICON = {
     shield: "<svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linejoin='round'><path d='M12 3l7 2.8V11c0 4.8-3 8.2-7 10-4-1.8-7-5.2-7-10V5.8z'/><path d='M12 8v8M8.8 11.5h6.4'/></svg>",
     stone: "<svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linejoin='round'><rect x='4' y='4' width='16' height='16' rx='2'/><path d='M4 12l5-2 3 4 4-3 4 2M10 4l1 6'/></svg>",
-    noshove: "<svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2.2' stroke-linecap='round'><circle cx='12' cy='12' r='8.5'/><path d='M6 18L18 6'/></svg>"
+    noshove: "<svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2.2' stroke-linecap='round'><circle cx='12' cy='12' r='8.5'/><path d='M6 18L18 6'/></svg>",
+    /* weakness: a cracked shield */
+    weak: "<svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linejoin='round' stroke-linecap='round'><path d='M12 3l7 2.8V11c0 4.8-3 8.2-7 10-4-1.8-7-5.2-7-10V5.8z'/><path d='M12 3.5l-1.5 5 3 2.5-2.5 4 1.5 5'/></svg>"
   };
   var pxCache = {};
   /* Frames, NES Punch-Out style: the head bobs a pixel (breathing), the
@@ -1674,13 +1689,17 @@ if (typeof document !== "undefined") {
     pieceCardKey = key;
     if (!p) { pieceCardEl.className = "empty"; pieceCardEl.innerHTML = '<div class="pcArt"></div><div class="pcHead"><small class="pcRole">Tap a piece to see who it is and how it moves.</small></div>'; return; }
     var t = p.type === "spear" ? "infantry" : p.type;
-    var lines = (CARD_MOVES[t] || []).map(function (l) {
-      return '<div class="pcRow"><span class="pcIco">' + (CARD_ICON[l[0]] || ACT_ICON[l[0]] || "") + '</span><span><b>' + l[1] + "</b><small>" + l[2] + "</small></span></div>";
+    var lines = (CARD_MOVES[t] || []).map(function (l, i) {
+      var sp = i === 0 && CARD_SPECIAL[t];
+      return '<div class="pcRow' + (sp ? " pcSpecial" : "") + '"><span class="pcIco">' + (CARD_ICON[l[0]] || ACT_ICON[l[0]] || "") + '</span><span>' +
+        (sp ? '<i class="pcTag">Special</i>' : "") + '<b>' + l[1] + "</b><small>" + l[2] + "</small></span></div>";
     }).join("");
+    /* the weakness sits in the header, right of the name, so the card keeps its height */
+    var weak = CARD_WEAK[t] ? '<span class="pcWeakH"><span class="pcIco">' + CARD_ICON.weak + '</span><span><b>Weakness</b><small>' + CARD_WEAK[t] + "</small></span></span>" : "";
     pieceCardEl.className = p.color === "w" ? "light" : "dark";
     pxAnim.t = 0; pxAnim.blinkAt = 12 + Math.floor(Math.random() * 10);
-    pieceCardEl.innerHTML = '<div class="pcArt pcIn"><img alt="" data-type="' + p.type + '" data-color="' + p.color + '" src="' + portraitURL(p.type, p.color) + '"></div>' +
-      '<div class="pcHead"><span class="pcSil"><span class="piece ' + p.color + " " + p.type + '">' + pieceSvg(p.type) + '</span></span><span><b class="pcName">' + (NAME[p.type] || p.type) + '</b><small class="pcRole">' + (PIECE_ROLE[p.type] || "") + "</small></span></div>" +
+    pieceCardEl.innerHTML = '<div class="pcArt"><img alt="" data-type="' + p.type + '" data-color="' + p.color + '" src="' + portraitURL(p.type, p.color) + '"></div>' +
+      '<div class="pcHead"><span class="pcSil"><span class="piece ' + p.color + " " + p.type + '">' + pieceSvg(p.type) + '</span></span><span><b class="pcName">' + (NAME[p.type] || p.type) + '</b><small class="pcRole">' + (PIECE_ROLE[p.type] || "") + "</small></span>" + weak + "</div>" +
       '<div class="pcRows">' + lines + "</div>";
   }
   function render(status, hint) {
@@ -5213,7 +5232,7 @@ if (typeof document !== "undefined") {
       files: { g1: "gameplay2-1", g5: "gameplay2-5", g8: "gameplay2-8", g12: "gameplay2-12", g15: "gameplay2-15",
         g20: "gameplay2-20", g22: "gameplay2-22", g25: "gameplay2-25", g30: "gameplay2-30", gR: "gameplay2-random" },
       gain: { g1: 0.7, g5: 1.29, g8: 0.95, g12: 0.19, g15: 0.23, g20: 1.38, g22: 0.33, g25: 0.29, g30: 0.27, gR: 1.8 },
-      enter: { g1: [0, 32], g5: [5, 8], g8: [8, 16], g12: [12, 16] } }
+      enter: { g1: [0, 32], g5: [5, 4], g8: [8, 16], g12: [12, 16] } }
   };
   /* Soundtrack choice (menu): "random" (default) picks Orchestra or Guitar
      at random for each new game; or lock one in. */
@@ -5367,7 +5386,9 @@ if (typeof document !== "undefined") {
       Object.keys(MUSIC_FILES).forEach(function (k) {
         var on = k === "g1" || (!puzzleMode && !!EN[k] && moveNo >= EN[k][0]);
         var at = musicNext(S, (EN[k] ? EN[k][1] : 16) * MUSIC_BAR);
-        musicSet(k, on, Math.max(S.ctx.currentTime, at - 0.04), on ? (k === "g5" ? 0.05 : 2 * MUSIC_BAR) : 2);
+        /* Part 5 comes in at full volume a hair before the line: its strums start
+           ~35 ms early, so a ramp there swallowed the first chord. */
+        musicSet(k, on, Math.max(S.ctx.currentTime, at - (on && k === "g5" ? 0.08 : 0.04)), on ? (k === "g5" ? 0.005 : 2 * MUSIC_BAR) : 2);
       });
       return;
     }
@@ -5457,7 +5478,7 @@ if (typeof document !== "undefined") {
       if (!g || (g._want > 0) === on) { return; }
       if (on) {
         var swell = Math.random() < 0.5 && at - 4 * bar > now + 0.1;
-        musicSet(k, true, swell ? at - 4 * bar : Math.max(now, at - 0.04), swell ? 4 * bar : 0.05);
+        musicSet(k, true, swell ? at - 4 * bar : Math.max(now, at - 0.08), swell ? 4 * bar : 0.005); /* hard entries: fully on before the strum */
       } else {
         musicSet(k, false, Math.max(now, at - 0.04), Math.random() < 0.5 ? 4 * bar : bar);
       }

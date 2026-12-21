@@ -657,3 +657,11 @@ Artifact: publish_files with every game file (index.html, css, js, assets) in mo
 - Bobby asked to remove the Mage's Ward. engine: MAGE_WARD = false makes mageWard() return null, so allies beside a Mage can be petrified again (warded() still covers the old Spell Break link, which is unused). The shield badge (.piece.warded) and repelled-gaze effects key off mageWard(), so they no longer appear; their code is left in place behind the switch.
 - Text reverted: Mage card back to Raise the dead / Petrify-proof ("A Wraith can't petrify him.") / Step & shove; DESC back to "Immune to petrify."; How-to-play Ward line removed. The Mage himself is still immune to petrify.
 - All 21 puzzles still solvable; bot game runs with no errors. Stamp ?v=12210950.
+
+## Piece card: instant, special + weakness; Orchestra part 5 entry (Dec 21)
+- Piece card appears instantly when you select a piece (pcIn slide/fade disabled). Move dots were already instant.
+- Each card's first row is the piece's special (CARD_SPECIAL; Empress has none): a glowing band in the side colour with a small SPECIAL tag. Rows reordered so the special is first: Templar Recall, Vanguard Charge, Brute Heavy shove, Archer Shot, Mage Raise the dead, Wraith Petrify, Gargoyle Sacrifice.
+- One short weakness per piece (CARD_WEAK), muted red-grey with a cracked-shield icon, in the header to the right of the name (so the card keeps its height): Empress can't move on her own; Templar slow, can still be shoved; Vanguard straight lines only; Brute slow, arrows and Wraiths stop him; Archer blocked by Templars and his own pieces; Mage raising costs his life; Wraith never shoves or pulls; Gargoyle Sacrifice costs his life. The old Archer "Templar block" and Wraith "No hands" rows became their weaknesses. Templar row text shortened.
+- Card fit checked at 430x860, 390x844 (all fit) and 390x780 (same four cards clip under the toolbar as before this change; pre-existing).
+- Orchestra: part 5 (Bobby: it seemed to fade in and cut off the first guitar chord). Its strums start ~35 ms before the bar line and the old entry ramped up 40 ms before the line over 50 ms. Now it enters on the next 4-bar line after move 5 (was 8), fully on 80 ms before the line (5 ms ramp). Hard entries in the evolving scenes use the same 80 ms / 5 ms timing.
+- Stamp ?v=12211125.
