@@ -305,6 +305,7 @@ function baseMoves(board, color) {
         for (i = 0; i < ALL_DIRS.length; i++) {
           dr = ALL_DIRS[i][0]; dc = ALL_DIRS[i][1];
           tr = r + dr; tc = c + dc;
+          var viaSpyre = false; /* Dec 21: an arrow that flies through the open Spyre catches purple fire */
           /* The arrow stops at the first enemy it reaches. An enemy is
              pushed 1 square (or pinned in place if something is right
              behind it) and pinned. Walls can't be shot. */
@@ -316,7 +317,7 @@ function baseMoves(board, color) {
                not a Wall. It CAN move a pinned or petrified ally: a stone
                ally knocked away from the Wraith is free again; a pinned ally
                moves but stays pinned this turn. */
-            if (!target) { continue; }
+            if (!target) { if (PYRE_LIT && tr === 4 && tc === 4) { viaSpyre = true; } continue; }
             if (target.color === color) { break; } /* your own pieces block the arrow */
             /* A petrified piece is stone: the arrow can't pin it, and it blocks the shot. */
             if (haunted(board, tr, tc, target.color)) { break; }
@@ -328,10 +329,17 @@ function baseMoves(board, color) {
               var shotFalls = drop(beyondR, beyondC);
               var shotDist = !shotFalls && board[beyondR][beyondC] ? 0 : 1;
               if (shielded(target)) { shotDist = 0; shotFalls = false; } /* pinned where he stands */
+              /* Spyre fire: through the flames the arrow knocks back 2 (stopping
+                 early against a piece; off the edge or into the Spyre if it's there). */
+              if (viaSpyre && shotDist === 1 && !shotFalls) {
+                var b2R = beyondR + dr, b2C = beyondC + dc;
+                if (drop(b2R, b2C)) { shotDist = 2; shotFalls = true; }
+                else if (!board[b2R][b2C]) { shotDist = 2; }
+              }
               moves.push({ fromR: r, fromC: c, toR: tr, toC: tc, kind: "shoot",
                            targetR: tr, targetC: tc, dirR: dr, dirC: dc, dist: shotDist,
                            line: [{ r: tr, c: tc, type: target.type, color: target.color }],
-                           falls: shotFalls });
+                           falls: shotFalls, fire: viaSpyre });
             }
             break;
           }
@@ -577,7 +585,8 @@ function applyMove(board, move) {
     }
   }
   if (move.kind === "shoot") {
-    var pr = move.targetR + (move.dist === 0 ? 0 : move.dirR), pc = move.targetC + (move.dist === 0 ? 0 : move.dirC);
+    var sdd = move.dist === undefined ? 1 : move.dist; /* 0, 1, or 2 (Spyre fire) */
+    var pr = move.targetR + sdd * move.dirR, pc = move.targetC + sdd * move.dirC;
     /* A pinned Empress can't be moved by her own side next turn: no Recall,
        no swap, no friendly shove or pull. Her escape is cut off. */
     if (!move.friendly && !drop(pr, pc) && nb[pr][pc]) { var t = {}; for (var k2 in nb[pr][pc]) { t[k2] = nb[pr][pc][k2]; } t.pinned = true; nb[pr][pc] = t; }

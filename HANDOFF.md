@@ -668,3 +668,11 @@ Artifact: publish_files with every game file (index.html, css, js, assets) in mo
 
 ## Ideas file (Dec 21)
 - IDEAS.md holds designs Bobby wants kept but not built: Chaos mode with champion select, the Hellfire cannon and the Grappling goblin. Read it before building any of them, and ask Bobby first.
+
+## Spyre fire arrows (Dec 21)
+- Bobby: an arrow shot through the open Spyre turns purple and knocks back 2.
+- engine (archer shots): the arrow notes viaSpyre when it crosses the lit center (PYRE_LIT, 4,4) before reaching its target. A normal 1-square knockback becomes 2 (dist 2): it stops after 1 if the second square is occupied; goes off the edge / into a drop if either square is one. Pinned where it ends (applyMove pin placement now uses target + dist * dir). Move carries fire: true. Templar block, shielded and stone rules unchanged.
+- UI: target ring and aim line purple for fire shots (.ring.shoot.spyreFire, shotCol); in flight the arrow bursts into purple flame as it crosses the Spyre (bigger purple arrow, purple trail and lit squares, burst on the Spyre, hiss + growl), then the 2-square knockback animation (already existed).
+- How to play (Archer): "Spyre fire" line added.
+- Bots, 40 games: W19 B21, 4 fire shots (2 knocked a piece off); rare because most games end before the Spyre opens.
+- Stamp ?v=12211200.
