@@ -642,3 +642,5 @@ Artifact: publish_files with every game file (index.html, css, js, assets) in mo
 - Mage card: Raise the dead / Ward / Petrify-proof. How to play: new Ward line with a diagram; DESC updated.
 - Puzzles: all 21 still solvable; hints for Sacrifice! and Recall! updated to the new rules.
 - Note: the trainer brain was trained without the ward; let it run a few rounds so it learns it.
+
+- Ward indicator simplified (Bobby: arcs were confusing): no arcs/sparks; a piece the Mage is protecting gets a small shield badge (.piece.warded::before, gold light / violet dark) only while an enemy Wraith is beside it. pieceKey now also tracks :ward and :rc (Recall crown).
