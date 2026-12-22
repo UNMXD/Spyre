@@ -33,7 +33,7 @@ Last updated: 2026-12-22. This file is kept current by Claude after every change
 - Clocks: 10 | 5+3, 10 | 10+3 (10 minutes, then 5 or 10 after the collapse, +3 s a move), or untimed.
 - "You have no chance" moment: a hopeless side is offered a forfeit; fighting on and winning pays a bonus.
 - Voice callouts (pinned, petrified, sacrifice, banished, cornered, recall), an end theme.
-- Soundtracks (menu): **Orchestra** (default), Guitar, Epic, Random. Layers come in by move number and by how tense the game is. Reverb is the only effect.
+- Soundtracks (menu): **Orchestra** (default), Guitar, Epic, Random. Layers come in by move number and by how tense the game is. Reverb is the only effect. All three are Bobby's sketches/placeholders, not final music.
 - Piece card: tap any piece to see a pixel-art portrait (light and dark versions, gently animated), role and 2-3 short moves. The Archer is a woman with angel-wing ears (light) / bat-wing ears (dark).
 - Board skins: Classic, Frozen (ice tiles with drifting snow). Frozen is a candidate $1 skin.
 - Phones are portrait-only (sideways shows "Turn your phone upright").
@@ -47,6 +47,7 @@ Last updated: 2026-12-22. This file is kept current by Claude after every change
 - See IDEAS.md: Chaos mode with champion select (Hellfire cannon in the Mage slot, Grappling goblin in a Gargoyle slot), adaptive ranked ladder, scripted trash talk from computer personalities, a game-health report in the trainer.
 
 ## Recent changes (newest first)
+- Dec 22 playtest (Bobby vs Dam): strong chess-like tension; players pull pieces in during the 5 moves before the collapse; no piece fell until after it. Protect this feeling.
 - Dec 22: Notion Spyre section organized (Start here, AI Handoff, Assets; Rulebook and Decision log brought current).
 - Dec 22: this brief added so ChatGPT, Muse and Claude all start from the same picture.
 - Dec 21: Spyre fire for arrows; Mage ward tried and removed; piece card shows a special move and a weakness; new ending song with random reverb; online can't switch to vs-computer mid-game.
