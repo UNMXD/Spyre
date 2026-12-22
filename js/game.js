@@ -668,7 +668,8 @@ if (typeof document !== "undefined") {
   var moveSeq = 0; /* invalidates a pending computer reply on undo/reset */
   /* Watch mode: the computer plays both sides. */
   var watchMode = false;
-  function botTurnNow() { return watchMode || (vsComputer && turn === "b"); }
+  /* Dec 22: never a bot in an online game (a stray "Mode" tap once handed a side to the computer mid-game). */
+  function botTurnNow() { if (online) { return false; } return watchMode || (vsComputer && turn === "b"); }
   /* Online: it's the other player's turn, so the board is theirs. */
   var online = null;
   function remoteTurnNow() { return !!(online && online.ready && turn !== online.myColor); }
@@ -4053,6 +4054,9 @@ if (typeof document !== "undefined") {
   });
   document.getElementById("titleHow").addEventListener("click", function () { document.getElementById("howto").click(); });
   modeEl.addEventListener("click", function () {
+    /* Online (and puzzles): the mode is fixed; switching it would reset this
+       board only and hand a side to the computer, splitting the game. */
+    if (online || puzzleMode) { return; }
     vsComputer = !vsComputer;
     modeEl.textContent = vsComputer
       ? "Mode: vs computer" : "Mode: 2 players";

@@ -681,3 +681,4 @@ Artifact: publish_files with every game file (index.html, css, js, assets) in mo
 
 ## Repo renamed to lowercase (Dec 22)
 - Bobby renamed the repo UNMXD/Spyre -> UNMXD/spyre so the site is unmxd.github.io/spyre (the old /Spyre address no longer works; GitHub Pages does not redirect). Online-play message and notes updated. Stamp ?v=12221240.
+- (Dec 22) Online bug (Bobby and Dam ended up "each playing bots"): the menu's "Mode: online" line is the vs-computer / 2-player toggle; tapping it mid-online-game flipped vsComputer on, reset that board only (no reset sent), and let the bot play that side while the room stayed connected, so the two boards split. Fix: modeEl click ignored when online or in a puzzle; botTurnNow() returns false whenever online. Verified with two localnet players. Stamp ?v=12221310.
