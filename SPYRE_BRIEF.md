@@ -47,9 +47,14 @@ Last updated: 2026-12-22. This file is kept current by Claude after every change
 - See IDEAS.md: Chaos mode with champion select (Hellfire cannon in the Mage slot, Grappling goblin in a Gargoyle slot), adaptive ranked ladder, scripted trash talk from computer personalities, a game-health report in the trainer.
 
 ## Recent changes (newest first)
+- Dec 22: Notion Spyre section organized (Start here, AI Handoff, Assets; Rulebook and Decision log brought current).
 - Dec 22: this brief added so ChatGPT, Muse and Claude all start from the same picture.
 - Dec 21: Spyre fire for arrows; Mage ward tried and removed; piece card shows a special move and a weakness; new ending song with random reverb; online can't switch to vs-computer mid-game.
 - Dec 20: Gargoyle reworked (jump 2, sacrifice from any edge); Templar Recall no longer costs his life (once per game, crown on shield); three computer modes; 10 | 10+3 clock; Epic and Guitar soundtracks; Frozen board; piece cards with pixel portraits; offline trainer.
+
+## Shared workspace (Notion)
+- Bobby's Notion has a Spyre section: Start here (for AIs), Rulebook, Decision log, Idea parking lot, Playtests, Assets (art, music, sounds, skins) and AI Handoff.
+- To pass a decision to another AI, add a row to AI Handoff (Note, From, For, Details). Undecided ideas go in Idea parking lot. New or changed art and music go in Assets.
 
 ## How Bobby works
 - Direct, short, verdict-first answers. Show previews before big visual changes.

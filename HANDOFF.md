@@ -685,3 +685,7 @@ Artifact: publish_files with every game file (index.html, css, js, assets) in mo
 
 ## Shared brief for other AIs (Dec 22)
 - SPYRE_BRIEF.md (repo root) is the plain-English source of truth that Bobby gives ChatGPT and Muse. EVERY chat that changes the game must also update it: rules, modes, features, and a line in "Recent changes". Keep it short and current; it is read by other AIs, not by code.
+
+
+## Dec 22: Notion is the shared workspace
+- Notion Spyre page has Start here (for AIs), AI Handoff (database), Assets (database), Rulebook, Decision log, Idea parking lot. Claude: on every game change, also update the Rulebook / Decision log / Assets as relevant, and check AI Handoff for rows For Claude with Status New.
