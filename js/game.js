@@ -3872,7 +3872,7 @@ if (typeof document !== "undefined") {
           if (type === "network") { setOnStatus("Couldn't reach the game server. Check your connection and try again."); }
           else if (type === "unavailable-id") { setOnStatus("That room code is taken. Try again."); }
           else if (type === "peer-unavailable") { setOnStatus("No room with that code. Check it and try again."); }
-          else if (type === "browser-incompatible") { setOnStatus("Online play can't run here. Open unmxd.github.io/Spyre in Safari or Chrome."); }
+          else if (type === "browser-incompatible") { setOnStatus("Online play can't run here. Open unmxd.github.io/spyre in Safari or Chrome."); }
           else { setOnStatus("Connection problem (" + (type || "unknown") + "). Try again."); }
           online = null; document.getElementById("onPick").hidden = false; document.getElementById("onWait").hidden = true;
         }
