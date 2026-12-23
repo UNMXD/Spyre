@@ -714,3 +714,4 @@ Artifact: publish_files with every game file (index.html, css, js, assets) in mo
 - assets/voice/fear-me.mp3 (FearMe.wav, 3.6 s) plays right when the "Petrified" voice line ends (src.onended in voice(), VO kind "fear").
 
 - Fear Me gain lowered 0.38 → 0.12 (~10 dB) after Bobby: "way too loud". (?v=12231340)
+- Fear Me now starts 0.4 s before the Petrified line ends (setTimeout, slight overlap) instead of onended. (?v=12231345)
