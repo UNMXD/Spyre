@@ -887,7 +887,7 @@ if (typeof document !== "undefined") {
     setTimeout(function () { g.remove(); }, 1400);
   }
   /* ---- Callouts ---- */
-  var CO_COLOR = { raise: "#c27dff", spyre: "#c58aff", pin: "#ff3d1f", stone: "#7fe3c6", fall: "#b48cff", burn: "#d29aff", sac: "#d84cff",
+  var CO_COLOR = { raise: "#5ee68f", spyre: "#c58aff", pin: "#ff3d1f", stone: "#7fe3c6", fall: "#b48cff", burn: "#d29aff", sac: "#d84cff",
     queen: "#ff2424", crumble: "#d8b46a", level: "#ffd24a", recall: "#fff2b8", balance: "#e8f3ff", tide: "#38d0e8", void: "#c9c3d6", fed: "#c58aff" };
   var CO_GRAD = {
     pin:     ["#ffc2a8", "#ff3b24", "#8c0a0a"],
@@ -900,7 +900,7 @@ if (typeof document !== "undefined") {
     level:   ["#fffbe0", "#ffd24a", "#a8650c"],
     spyre:   ["#ffffff", "#c58aff", "#4a148f"],
     recall:  ["#ffffff", "#fff2b8", "#d9a521"],
-    raise:   ["#fbeeff", "#c27dff", "#4b1488"],
+    raise:   ["#f0fff3", "#5ee68f", "#14612f"],
     balance: ["#ffffff", "#dfe9f5", "#6f86a3"],
     tide:    ["#e8fdff", "#2ec8e6", "#0b4f86"],
     void:    ["#f4f1f8", "#a79fb8", "#3b3548"],
@@ -1067,12 +1067,18 @@ if (typeof document !== "undefined") {
   var RAISE_MS = 2300;
   function raiseFx(R, S) {
     var land = squareEls[R.r][R.c].piece;
-    if (soundOn) { var SA = sfxCtx(); if (SA) { darkRaise(SA, SA.ctx.currentTime + 0.02); } }
+    /* Dec 23: Bobby's Rise clip (with reverb) replaces the synth; its peak lands as the piece breaks the ground */
+    if (soundOn) { var SA = sfxCtx(); if (SA) { riseSound(SA, SA.ctx.currentTime + 0.75); } }
     if (reduceMotion) { return; }
     var box = document.createElement("div");
     box.className = "rdBox";
     box.style.left = (R.c * S) + "px"; box.style.top = (R.r * S) + "px"; box.style.width = box.style.height = S + "px";
     box.innerHTML = "<i class='rdGlow'></i><i class='rdRune'></i><i class='rdRune b'></i><i class='rdPillar'></i>";
+    /* a little skull that rises off the Mage and fades (on top of the dissolving Mage) */
+    var sbox = document.createElement("div"); sbox.className = "rdBox rdSkullBox";
+    sbox.style.left = (R.c * S) + "px"; sbox.style.top = (R.r * S) + "px"; sbox.style.width = sbox.style.height = S + "px";
+    sbox.innerHTML = "<i class='rdSkull'><svg viewBox='0 0 24 24'><path d='M12 2.5c-4.7 0-8 3.2-8 7.6 0 2.6 1.2 4.6 3 5.8v2.6c0 .8.6 1.4 1.4 1.4h1.2v-2h1.6v2h1.6v-2h1.6v2h1.2c.8 0 1.4-.6 1.4-1.4v-2.6c1.8-1.2 3-3.2 3-5.8 0-4.4-3.3-7.6-8-7.6z' fill='#e9fff0'/><circle cx='8.9' cy='10.6' r='2.1' fill='#0d3b1f'/><circle cx='15.1' cy='10.6' r='2.1' fill='#0d3b1f'/><path d='M12 13.4l-1.2 2.1h2.4z' fill='#0d3b1f'/></svg></i>";
+    boardEl.appendChild(sbox); setTimeout(function () { sbox.remove(); }, 2000);
     boardEl.appendChild(box);
     setTimeout(function () { box.remove(); }, RAISE_MS + 200);
     /* the Mage: violet, then he comes apart from the top down into motes */
@@ -1094,6 +1100,15 @@ if (typeof document !== "undefined") {
         m.style.setProperty("--d", (0.7 + Math.random() * 0.6).toFixed(2) + "s");
         box.appendChild(m);
       }
+    }
+    /* tiny white magic sparkles that twinkle and drift up around the rising piece */
+    for (var sp = 0; sp < 22; sp++) {
+      var sk = document.createElement("i"); sk.className = "rdSpark";
+      sk.style.left = (8 + Math.random() * 84) + "%"; sk.style.top = (20 + Math.random() * 75) + "%";
+      sk.style.setProperty("--y", ((boardEl.classList.contains("flipped") ? 1 : -1) * (0.15 + Math.random() * 0.45) * S).toFixed(0) + "px");
+      sk.style.setProperty("--w", (0.85 + Math.random() * 1.1).toFixed(2) + "s");
+      sk.style.setProperty("--z", (0.6 + Math.random() * 0.8).toFixed(2));
+      box.appendChild(sk);
     }
     /* rubble kicked up as the piece breaks through */
     for (var k = 0; k < 12; k++) {
@@ -5092,6 +5107,28 @@ if (typeof document !== "undefined") {
   }
   /* Raise the dead: a low dark swell and a minor shimmer while he dissolves,
      then a deep rumble as the piece breaks out of the ground. */
+  /* Raise: Bobby's Rise clip through a long reverb (dry + wet). Decoded once. */
+  var RISE_RAW = (typeof fetch === "function") ? fetch("assets/voice/rise.mp3").then(function (r) { return r.arrayBuffer(); }).catch(function () { return null; }) : null;
+  var riseBuf = null, riseIR = null;
+  function riseSound(S, t) {
+    var ctx = S.ctx;
+    function play(buf) {
+      if (!riseIR) {
+        var n = Math.floor(ctx.sampleRate * 3.2), pre = Math.floor(ctx.sampleRate * 0.025); riseIR = ctx.createBuffer(2, n, ctx.sampleRate);
+        for (var ch = 0; ch < 2; ch++) { var d = riseIR.getChannelData(ch), sm = 0; for (var i = pre; i < n; i++) { sm = sm * 0.4 + (Math.random() * 2 - 1) * 0.6; d[i] = sm * Math.pow(1 - (i - pre) / (n - pre), 1.6); } }
+      }
+      var src = ctx.createBufferSource(); src.buffer = buf;
+      var dry = ctx.createGain(); dry.gain.value = 0.55;
+      var cv = ctx.createConvolver(); cv.buffer = riseIR;
+      var tone = ctx.createBiquadFilter(); tone.type = "lowpass"; tone.frequency.value = 6500;
+      var wet = ctx.createGain(); wet.gain.value = 0.5;
+      src.connect(dry); dry.connect(S.out); src.connect(cv); cv.connect(tone); tone.connect(wet); wet.connect(S.out);
+      src.start(Math.max(t, ctx.currentTime));
+    }
+    if (riseBuf) { play(riseBuf); return; }
+    if (!RISE_RAW) { return; }
+    RISE_RAW.then(function (ab) { if (!ab) { return; } ctx.decodeAudioData(ab.slice(0), function (b) { riseBuf = b; play(b); }, function () {}); });
+  }
   function darkRaise(S, t) {
     var ctx = S.ctx;
     [55, 82.4, 77.8].forEach(function (f, i) {

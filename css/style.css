@@ -692,7 +692,7 @@
   #choice .ico svg { width: 100%; height: 100%; }
   #choice .ico.sacrifice { color: #6a1aa8; }
   #choice .ico.recall { color: #8a3ee0; }
-  #choice .ico[class*="raise_"] { color: #4a2382; }
+  #choice .ico[class*="raise_"] { color: #1f6b3a; }
   #choice .ico.shoot { color: #b0221a; }
   #choice .word { display: block; font-family: inherit; font-weight: 800; font-size: 15px; line-height: 1; letter-spacing: 0.02em;
     text-transform: uppercase; color: #000; white-space: nowrap; }
@@ -1328,22 +1328,22 @@
 
 /* ---- Raise the dead (Mage) ---- */
 #raiseBtn { position: absolute; z-index: 9; transform: translate(-50%, -50%); width: 34px; height: 34px; border-radius: 50%;
-  border: 2px solid #e2c8ff; background: radial-gradient(circle, #2c1a44 0%, #140b24 70%); color: #d6b4ff; padding: 5px; cursor: pointer;
+  border: 2px solid #c8ffd8; background: radial-gradient(circle, #163a24 0%, #0a1c12 70%); color: #9ff5bd; padding: 5px; cursor: pointer;
   animation: raisePulse 1.6s ease-in-out infinite; }
 #raiseBtn[hidden] { display: none; }
 #raiseBtn svg { width: 100%; height: 100%; display: block; }
 #board.flipped #raiseBtn svg { transform: rotate(180deg); }
-@keyframes raisePulse { 0%, 100% { box-shadow: 0 0 8px 1px rgba(185,139,255,0.6), 0 0 16px rgba(185,139,255,0.3); } 50% { box-shadow: 0 0 14px 4px rgba(214,180,255,0.95), 0 0 30px rgba(185,139,255,0.6); } }
+@keyframes raisePulse { 0%, 100% { box-shadow: 0 0 8px 1px rgba(90,230,140,0.6), 0 0 16px rgba(90,230,140,0.3); } 50% { box-shadow: 0 0 14px 4px rgba(170,255,200,0.95), 0 0 30px rgba(90,230,140,0.6); } }
 /* Raise the dead (raiseFx): rune circle, the Mage dissolving into violet
-   motes, the fallen piece rising out of the ground in purple light. */
+   motes, the fallen piece rising out of the ground. Green since Dec 23 (was purple). */
 .rdBox { position: absolute; z-index: 8; pointer-events: none; }
 .rdGlow { position: absolute; inset: -35%; border-radius: 50%;
-  background: radial-gradient(circle, rgba(222,170,255,0.85) 0, rgba(160,80,255,0.5) 30%, rgba(90,20,170,0.25) 52%, rgba(60,10,120,0) 70%);
+  background: radial-gradient(circle, rgba(196,255,210,0.85) 0, rgba(70,220,115,0.5) 30%, rgba(20,140,60,0.25) 52%, rgba(10,90,40,0) 70%);
   animation: rdGlow 2.3s ease-out forwards; }
 @keyframes rdGlow { 0% { opacity: 0; transform: scale(0.3); } 14% { opacity: 1; transform: scale(1); } 45% { opacity: 0.7; }
   55% { opacity: 1; transform: scale(1.25); } 80% { opacity: 0.6; } 100% { opacity: 0; transform: scale(1.1); } }
-.rdRune { position: absolute; inset: 6%; border-radius: 50%; border: 2px dashed rgba(236,205,255,0.95);
-  box-shadow: 0 0 10px 2px rgba(170,90,255,0.9), inset 0 0 10px rgba(170,90,255,0.8);
+.rdRune { position: absolute; inset: 6%; border-radius: 50%; border: 2px dashed rgba(214,255,226,0.95);
+  box-shadow: 0 0 10px 2px rgba(70,225,120,0.9), inset 0 0 10px rgba(70,225,120,0.8);
   transform: scaleY(0.5) translateY(38%); animation: rdRune 2.3s linear forwards; }
 .rdRune.b { inset: 20%; border-style: dotted; border-width: 3px; animation-name: rdRuneB; }
 @keyframes rdRune { 0% { opacity: 0; transform: translateY(38%) scaleY(0.5) rotate(0deg) scale(0.4); } 12% { opacity: 1; transform: translateY(38%) scaleY(0.5) rotate(60deg) scale(1); }
@@ -1351,40 +1351,56 @@
 @keyframes rdRuneB { 0% { opacity: 0; transform: translateY(70%) scaleY(0.5) rotate(0deg); } 14% { opacity: 1; }
   80% { opacity: 1; } 100% { opacity: 0; transform: translateY(70%) scaleY(0.5) rotate(-300deg); } }
 .rdPillar { position: absolute; left: 14%; right: 14%; bottom: 8%; height: 260%; transform-origin: bottom;
-  background: linear-gradient(0deg, rgba(215,160,255,0.75) 0%, rgba(150,70,255,0.35) 35%, rgba(110,30,200,0) 100%);
+  background: linear-gradient(0deg, rgba(176,255,196,0.75) 0%, rgba(60,210,110,0.35) 35%, rgba(20,150,70,0) 100%);
   filter: blur(3px); animation: rdPillar 2.3s ease-out forwards; }
 @keyframes rdPillar { 0%, 40% { opacity: 0; transform: scaleY(0); } 52% { opacity: 1; transform: scaleY(1); } 75% { opacity: 0.6; } 100% { opacity: 0; transform: scaleY(1.1) scaleX(0.4); } }
 #board.flipped .rdPillar { bottom: auto; top: 8%; transform-origin: top;
-  background: linear-gradient(180deg, rgba(215,160,255,0.75) 0%, rgba(150,70,255,0.35) 35%, rgba(110,30,200,0) 100%); }
+  background: linear-gradient(180deg, rgba(176,255,196,0.75) 0%, rgba(60,210,110,0.35) 35%, rgba(20,150,70,0) 100%); }
 #board.flipped .rdRune { transform: translateY(-38%) scaleY(0.5); }
 /* the Mage comes apart, top first */
 .fxGhost.rdDis { z-index: 9; }
 .fxGhost.rdDis .piece { animation: rdDis 1.15s ease-in 0.1s both; }
 @keyframes rdDis { 0% { filter: none; clip-path: inset(0 0 0 0); }
-  20% { filter: brightness(0.55) sepia(1) hue-rotate(-135deg) saturate(4) drop-shadow(0 0 6px #b36bff); clip-path: inset(0 0 0 0); }
-  100% { filter: brightness(0.7) sepia(1) hue-rotate(-135deg) saturate(4) drop-shadow(0 0 10px #c58aff); clip-path: inset(100% 0 0 0); opacity: 0.4; } }
+  20% { filter: brightness(0.55) sepia(1) hue-rotate(95deg) saturate(4) drop-shadow(0 0 6px #4ee08a); clip-path: inset(0 0 0 0); }
+  100% { filter: brightness(0.7) sepia(1) hue-rotate(95deg) saturate(4) drop-shadow(0 0 10px #7dffad); clip-path: inset(100% 0 0 0); opacity: 0.4; } }
 #board.flipped .fxGhost.rdDis .piece { animation-name: rdDisF; }
 @keyframes rdDisF { 0% { filter: none; clip-path: inset(0 0 0 0); }
-  20% { filter: brightness(0.55) sepia(1) hue-rotate(-135deg) saturate(4) drop-shadow(0 0 6px #b36bff); clip-path: inset(0 0 0 0); }
-  100% { filter: brightness(0.7) sepia(1) hue-rotate(-135deg) saturate(4) drop-shadow(0 0 10px #c58aff); clip-path: inset(0 0 100% 0); opacity: 0.4; } }
-.rdMote { position: absolute; width: 5px; height: 5px; margin: -2.5px; border-radius: 50%; background: #e7c9ff;
-  box-shadow: 0 0 6px 2px rgba(170,90,255,0.9); opacity: 0; animation: rdMote var(--d) ease-out var(--w) forwards; }
-.rdMote.dk { background: #6a2bb0; box-shadow: 0 0 5px 1px rgba(120,40,210,0.8); width: 4px; height: 4px; }
+  20% { filter: brightness(0.55) sepia(1) hue-rotate(95deg) saturate(4) drop-shadow(0 0 6px #4ee08a); clip-path: inset(0 0 0 0); }
+  100% { filter: brightness(0.7) sepia(1) hue-rotate(95deg) saturate(4) drop-shadow(0 0 10px #7dffad); clip-path: inset(0 0 100% 0); opacity: 0.4; } }
+.rdMote { position: absolute; width: 5px; height: 5px; margin: -2.5px; border-radius: 50%; background: #dcffe6;
+  box-shadow: 0 0 6px 2px rgba(70,225,120,0.9); opacity: 0; animation: rdMote var(--d) ease-out var(--w) forwards; }
+.rdMote.dk { background: #1f8a45; box-shadow: 0 0 5px 1px rgba(30,160,80,0.8); width: 4px; height: 4px; }
 @keyframes rdMote { 0% { opacity: 1; transform: translate(0, 0) scale(1); } 100% { opacity: 0; transform: translate(var(--x), var(--y)) scale(0.3); } }
-.rdRubble { position: absolute; bottom: 10%; width: 4px; height: 4px; background: #5c4a63; border-radius: 1px; opacity: 0;
-  box-shadow: 0 0 3px rgba(170,90,255,0.7); animation: rdRubble 0.6s cubic-bezier(.2,.8,.4,1) var(--w) forwards; }
+.rdRubble { position: absolute; bottom: 10%; width: 4px; height: 4px; background: #4d5a4f; border-radius: 1px; opacity: 0;
+  box-shadow: 0 0 3px rgba(70,225,120,0.7); animation: rdRubble 0.6s cubic-bezier(.2,.8,.4,1) var(--w) forwards; }
 @keyframes rdRubble { 0% { opacity: 1; transform: translate(0, 0) rotate(0); } 100% { opacity: 0; transform: translate(var(--x), var(--y)) rotate(200deg); } }
 #board.flipped .rdRubble { bottom: auto; top: 10%; }
 /* the fallen piece rises out of the ground: it slides up from below the
    square's floor line (the clip keeps the floor fixed) in dark violet light */
 #board .sq .piece.rdRise { animation: rdRise 1.2s cubic-bezier(.35,.1,.4,1) 1.0s both; z-index: 9; }
-@keyframes rdRise { 0% { transform: translateY(85%); clip-path: inset(0 0 85% 0); filter: brightness(0.35) sepia(1) hue-rotate(-135deg) saturate(5) drop-shadow(0 0 8px #b36bff); }
-  72% { transform: translateY(0); clip-path: inset(0 0 0 0); filter: brightness(0.65) sepia(1) hue-rotate(-135deg) saturate(4) drop-shadow(0 0 10px #c58aff); }
-  100% { transform: none; clip-path: inset(0 0 0 0); filter: brightness(1) sepia(0) hue-rotate(0deg) saturate(1) drop-shadow(0 0 0 rgba(197,138,255,0)); } }
+@keyframes rdRise { 0% { transform: translateY(85%); clip-path: inset(0 0 85% 0); filter: brightness(0.35) sepia(1) hue-rotate(95deg) saturate(5) drop-shadow(0 0 8px #4ee08a); }
+  72% { transform: translateY(0); clip-path: inset(0 0 0 0); filter: brightness(0.65) sepia(1) hue-rotate(95deg) saturate(4) drop-shadow(0 0 10px #7dffad); }
+  100% { transform: none; clip-path: inset(0 0 0 0); filter: brightness(1) sepia(0) hue-rotate(0deg) saturate(1) drop-shadow(0 0 0 rgba(125,255,173,0)); } }
 #board.flipped .sq .piece.rdRise { animation-name: rdRiseF; }
-@keyframes rdRiseF { 0% { transform: translateY(-85%); clip-path: inset(85% 0 0 0); filter: brightness(0.35) sepia(1) hue-rotate(-135deg) saturate(5) drop-shadow(0 0 8px #b36bff); }
-  72% { transform: translateY(0); clip-path: inset(0 0 0 0); filter: brightness(0.65) sepia(1) hue-rotate(-135deg) saturate(4) drop-shadow(0 0 10px #c58aff); }
-  100% { transform: none; clip-path: inset(0 0 0 0); filter: brightness(1) sepia(0) hue-rotate(0deg) saturate(1) drop-shadow(0 0 0 rgba(197,138,255,0)); } }
+@keyframes rdRiseF { 0% { transform: translateY(-85%); clip-path: inset(85% 0 0 0); filter: brightness(0.35) sepia(1) hue-rotate(95deg) saturate(5) drop-shadow(0 0 8px #4ee08a); }
+  72% { transform: translateY(0); clip-path: inset(0 0 0 0); filter: brightness(0.65) sepia(1) hue-rotate(95deg) saturate(4) drop-shadow(0 0 10px #7dffad); }
+  100% { transform: none; clip-path: inset(0 0 0 0); filter: brightness(1) sepia(0) hue-rotate(0deg) saturate(1) drop-shadow(0 0 0 rgba(125,255,173,0)); } }
+/* tiny white magic sparkles and a little skull (Dec 23) */
+.rdSpark { position: absolute; width: 3px; height: 3px; margin: -1.5px; border-radius: 50%; background: #fff; opacity: 0;
+  box-shadow: 0 0 4px 1px rgba(255,255,255,0.9), 0 0 8px rgba(120,255,170,0.6);
+  animation: rdSpark 1.1s ease-out var(--w) forwards; }
+@keyframes rdSpark { 0% { opacity: 0; transform: translateY(0) scale(calc(var(--z) * 0.4)); } 20% { opacity: 1; transform: translateY(calc(var(--y) * 0.2)) scale(var(--z)); }
+  45% { opacity: 0.35; } 60% { opacity: 1; } 100% { opacity: 0; transform: translateY(var(--y)) scale(calc(var(--z) * 0.5)); } }
+.rdBox.rdSkullBox { z-index: 11; }
+.rdSkull { position: absolute; left: 31%; top: 14%; width: 38%; height: 38%; opacity: 0; z-index: 10;
+  filter: drop-shadow(0 0 5px rgba(120,255,170,0.9)); animation: rdSkull 1.5s ease-out 0.25s forwards; }
+.rdSkull svg { width: 100%; height: 100%; display: block; }
+@keyframes rdSkull { 0% { opacity: 0; transform: translateY(0) scale(0.6); } 25% { opacity: 0.9; transform: translateY(-15%) scale(1); }
+  100% { opacity: 0; transform: translateY(-85%) scale(1.1); } }
+#board.flipped .rdSkull { animation-name: rdSkullF; }
+#board.flipped .rdSkull svg { transform: rotate(180deg); }
+@keyframes rdSkullF { 0% { opacity: 0; transform: translateY(0) scale(0.6); } 25% { opacity: 0.9; transform: translateY(15%) scale(1); }
+  100% { opacity: 0; transform: translateY(85%) scale(1.1); } }
 /* ---- Foresight ---- */
 #foresightBtn { position: absolute; z-index: 9; transform: translate(-50%, -78%); width: 46px; height: 46px; border-radius: 50%;
   border: 2px solid #bfe3ff; background: radial-gradient(circle, #1b2a44 0%, #0c1424 70%); color: #8fd0ff; padding: 7px; cursor: pointer;

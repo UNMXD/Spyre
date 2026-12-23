@@ -702,3 +702,9 @@ Artifact: publish_files with every game file (index.html, css, js, assets) in mo
 - Choreography (HEAVY_HIT = 260 ms): the Brute leans back a third of a square and swells 8% (heave), then drives through (300 ms); the shoved row grinds along slowly (420 ms, heavy ease) from the hit. At the hit: heavyquake board shake (0.55 s, deeper and slower than quake; flipped variant), 14 dust puffs per shoved piece (.fxDust), and heavySound (deep boom, grinding scrape, stone rattle). Bobby's "Move please" clip (assets/voice/heavy-shove.mp3, VO kind "heave", gain 0.5) plays as he heaves. A falling piece's sound waits for the hit. Bot reply waits HEAVY_HIT + 650 ms.
 - Normal shoves (one piece, or a row of only your own pieces) are unchanged.
 - Stamp ?v=12230925.
+
+## Raise the dead: green, Rise clip, sparkles, skull (Dec 23)
+- The Mage's Raise effect is now green (was purple): glow, rune rings, light column, the Mage's dissolve and motes, the rising piece's tint, the raise button, the picker icons and the "Risen!" callout (CSS block "Raise the dead (Mage)" recoloured; filters hue-rotate(95deg)).
+- Sound: Bobby's Rise clip (assets/voice/rise.mp3, 1.75 s, peaks at 0.3-0.6 s) through its own 3.2 s reverb (dry 0.55, wet 0.5, low-passed 6.5 kHz), started 0.75 s in so the peak lands as the piece breaks the ground. Replaces the darkRaise synth (function kept, unused).
+- Added: 22 tiny white magic sparkles (.rdSpark) that twinkle and drift up around the rising piece (0.85-1.95 s), and a little glowing skull (.rdSkull, on its own layer above the dissolving Mage) that rises off him and fades (0.25-1.75 s).
+- Stamp ?v=12231115.
