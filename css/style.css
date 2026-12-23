@@ -151,8 +151,8 @@
   #pillar { position: fixed; z-index: 12; pointer-events: none; mix-blend-mode: screen; transform-origin: 50% 100%; }
   #pillar[hidden] { display: none; }
   #pillar i { position: absolute; bottom: 0; top: 0; display: block; }
-  #pillar .pg { left: -60%; right: -60%; background: linear-gradient(to top, rgba(180,80,255,0.8), rgba(150,60,245,0.45) 55%, rgba(120,40,220,0.1) 100%);
-    filter: blur(10px); animation: pillarBreath 2.4s ease-in-out infinite; }
+  #pillar .pg { left: -5%; right: -5%; background: linear-gradient(to top, rgba(180,80,255,0.8), rgba(150,60,245,0.45) 55%, rgba(120,40,220,0.1) 100%);
+    filter: blur(6px); animation: pillarBreath 2.4s ease-in-out infinite; }
   #pillar .pc { left: 34%; right: 34%; background: linear-gradient(to top, rgba(255,250,255,1), rgba(235,200,255,0.85) 45%, rgba(200,140,255,0.5) 80%, rgba(170,90,255,0.15) 100%);
     filter: blur(1.5px); box-shadow: 0 0 12px 3px rgba(190,110,255,0.6); }
   #pillar .ps { left: 18%; right: 18%; background: repeating-linear-gradient(to top, rgba(230,200,255,0) 0 18px, rgba(230,200,255,0.35) 22px, rgba(230,200,255,0) 30px);
