@@ -401,6 +401,18 @@
     80% { transform: translate(-1px, 0); } }
   /* The board jolts on the hit. */
   #board.quake { animation: quake 0.32s linear; }
+  /* Heavy Shove: a deep, rolling shake (heavier and slower than quake) and dust */
+  #board.heavyquake { animation: heavyQuake 0.55s cubic-bezier(.2,.6,.3,1); }
+  #board.flipped.heavyquake { animation-name: heavyQuakeF; }
+  @keyframes heavyQuake { 0% { transform: translate(0, 0); } 8% { transform: translate(0, 7px); } 18% { transform: translate(-6px, -3px); }
+    30% { transform: translate(5px, 3px); } 44% { transform: translate(-3px, -1px); } 60% { transform: translate(2px, 1px); } 80% { transform: translate(-1px, 0); } 100% { transform: translate(0, 0); } }
+  @keyframes heavyQuakeF { 0% { transform: rotate(180deg) translate(0, 0); } 8% { transform: rotate(180deg) translate(0, -7px); } 18% { transform: rotate(180deg) translate(-6px, 3px); }
+    30% { transform: rotate(180deg) translate(5px, -3px); } 44% { transform: rotate(180deg) translate(-3px, 1px); } 60% { transform: rotate(180deg) translate(2px, -1px); } 80% { transform: rotate(180deg) translate(-1px, 0); } 100% { transform: rotate(180deg) translate(0, 0); } }
+  @media (prefers-reduced-motion: reduce) { #board.heavyquake, #board.flipped.heavyquake { animation: none; } }
+  .fxDust { position: absolute; z-index: 6; pointer-events: none; width: 26px; height: 26px; margin: -13px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(214,196,168,0.95) 0, rgba(176,154,124,0.7) 40%, rgba(150,128,100,0) 72%);
+    opacity: 0; animation: fxDust 0.85s ease-out forwards; }
+  @keyframes fxDust { 0% { opacity: 0.95; transform: translate(0, 0) scale(calc(var(--s) * 0.5)); } 100% { opacity: 0; transform: translate(var(--x), var(--y)) scale(calc(var(--s) * 2.2)); } }
   #board.flipped.quake { animation: quakeF 0.32s linear; }
   @keyframes quake { 0%, 100% { transform: translate(0, 0); } 20% { transform: translate(-5px, 2px); }
     40% { transform: translate(5px, -2px); } 60% { transform: translate(-3px, 1px); } 80% { transform: translate(2px, 0); } }

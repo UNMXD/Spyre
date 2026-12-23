@@ -696,3 +696,9 @@ Artifact: publish_files with every game file (index.html, css, js, assets) in mo
 - UI: no faint "X" blocked line for Templars any more (still for Walls); the Templar gets a normal target ring. The arrow flies, and on impact a white flash blooms on the shield and fades (.fxShieldFlash), with Bobby's laugh + chink clip (assets/voice/shield-block.mp3, temporary sound, VO kind "shield", gain 0.55). No callout, no pin trail.
 - Text: How to play, Archer weakness ("Templars shrug off his arrows."), Templar Shield row ("Arrows can't pin or push him."), rules list, SPYRE_BRIEF.md.
 - Stamp ?v=12230915.
+
+## Heavy Shove: the Brute's row-of-2 shove (Dec 23)
+- Second named ability (after Shield Block). No rule change: when a Brute shoves a row of 2 that includes an enemy piece (move.heavy, set in doMove), it plays as a heavy moment instead of a normal push.
+- Choreography (HEAVY_HIT = 260 ms): the Brute leans back a third of a square and swells 8% (heave), then drives through (300 ms); the shoved row grinds along slowly (420 ms, heavy ease) from the hit. At the hit: heavyquake board shake (0.55 s, deeper and slower than quake; flipped variant), 14 dust puffs per shoved piece (.fxDust), and heavySound (deep boom, grinding scrape, stone rattle). Bobby's "Move please" clip (assets/voice/heavy-shove.mp3, VO kind "heave", gain 0.5) plays as he heaves. A falling piece's sound waits for the hit. Bot reply waits HEAVY_HIT + 650 ms.
+- Normal shoves (one piece, or a row of only your own pieces) are unchanged.
+- Stamp ?v=12230925.

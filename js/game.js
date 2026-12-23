@@ -922,7 +922,7 @@ if (typeof document !== "undefined") {
     if (fx.zap) { d = Math.max(d, 420); }
     if (fx.recall) { d = Math.max(d, 1450); } /* "Recalled!" when she lands */
     if (fx.raise) { d = Math.max(d, 1750); } /* "Risen!" when he is up */
-    fx.slides.forEach(function (sl) { d = Math.max(d, sl.delay + 200); });
+    fx.slides.forEach(function (sl) { d = Math.max(d, sl.delay + (sl.dur || 190) + 10); });
     fx.falls.forEach(function (f) { d = Math.max(d, f.delay + (f.burn ? 550 : 450)); });
     return d;
   }
@@ -2172,6 +2172,9 @@ if (typeof document !== "undefined") {
     if (move.kind === "shoot" && !move.friendly && !move.blocked && move.dist !== 0 && !reduceMotion && board[move.targetR] && board[move.targetR][move.targetC]) {
       pinTrail(board[move.targetR][move.targetC], move);
     }
+    /* Heavy Shove (Dec 23): a Brute shoving a row of 2 that includes an enemy */
+    move.heavy = moverType === "brute" && move.kind === "push" && !!move.line && move.line.length === 2 &&
+      move.line.some(function (d) { return d.color !== moverPiece.color; });
     var fx = planFx(move, board);
     setTimeout(function () { playFx(fx); }, 0);
     FORESIGHT_BAN = null;
@@ -2361,6 +2364,7 @@ if (typeof document !== "undefined") {
   function animWait() {
     var m = lastMove;
     if (m && m.kind === "raise") { return RAISE_MS + 300; }
+    if (m && m.heavy) { return HEAVY_HIT + 650; } /* let the Heavy Shove land before the reply */
     if (m && m.recall) { return RECALL_MS + 300; }
     if (m && m.kind === "shoot" && m.targetR != null) {
       return 160 + Math.max(Math.abs(m.targetR - m.fromR), Math.abs(m.targetC - m.fromC)) * 55 + 450;
@@ -2845,16 +2849,22 @@ if (typeof document !== "undefined") {
   }
   function planFx(m, b) {
     var fx = { slides: [], falls: [], arrow: null };
-    function slide(r1, c1, r2, c2, delay) { fx.slides.push({ r1: r1, c1: c1, r2: r2, c2: c2, delay: delay || 0 }); }
-    function moveLine(line, dr, dc, delay) {
+    function slide(r1, c1, r2, c2, delay, dur, windup) { fx.slides.push({ r1: r1, c1: c1, r2: r2, c2: c2, delay: delay || 0, dur: dur, windup: windup }); }
+    function moveLine(line, dr, dc, delay, dur) {
       line.forEach(function (d) {
         var nr = d.r + dr, nc = d.c + dc;
         if (drop(nr, nc)) { fx.falls.push({ r: d.r, c: d.c, p: b[d.r][d.c], dr: dr, dc: dc, delay: delay,
           burn: PYRE_LIT && nr === 4 && nc === 4 }); }
-        else { slide(d.r, d.c, nr, nc, delay); }
+        else { slide(d.r, d.c, nr, nc, delay, dur); }
       });
     }
     if (m.kind === "move") { slide(m.fromR, m.fromC, m.toR, m.toC); }
+    else if (m.kind === "push" && m.heavy) {
+      /* Heavy Shove: he heaves back, then drives in; the row grinds along slowly */
+      fx.heavy = { line: m.line.map(function (d) { return { r: d.r + m.dirR, c: d.c + m.dirC }; }), at: HEAVY_HIT };
+      slide(m.fromR, m.fromC, m.toR, m.toC, 0, HEAVY_HIT + 380, true);
+      moveLine(m.line, m.dirR, m.dirC, HEAVY_HIT, 420);
+    }
     else if (m.kind === "push") {
       slide(m.fromR, m.fromC, m.toR, m.toC);
       moveLine(m.line, m.dirR, m.dirC, 0);
@@ -3207,6 +3217,26 @@ if (typeof document !== "undefined") {
     if (soundOn) { var Sx = sfxCtx(); if (Sx) { var t0 = Sx.ctx.currentTime + 0.02; tone(Sx, t0, "sine", 120, 40, 0.8, 0.8, 1, 0.3, 0.5); burnSound(Sx, t0); } }
   }
   function playFx(fx) {
+    if (fx && fx.heavy && !reduceMotion) {
+      /* Heavy Shove impact: the ground shakes and dust bursts under the shoved row */
+      setTimeout(function () {
+        boardEl.classList.remove("quake", "bigquake", "heavyquake"); void boardEl.offsetWidth; boardEl.classList.add("heavyquake");
+        setTimeout(function () { boardEl.classList.remove("heavyquake"); }, 560);
+        var Sq = boardEl.clientWidth / 9;
+        fx.heavy.line.forEach(function (q, n) {
+          if (q.r < 0 || q.r > 8 || q.c < 0 || q.c > 8) { return; }
+          for (var i = 0; i < 14; i++) {
+            var pf = document.createElement("i"); pf.className = "fxDust";
+            var a = Math.random() * Math.PI * 2, d = Sq * (0.3 + Math.random() * 0.45);
+            pf.style.left = ((q.c + 0.5) * Sq + Math.cos(a) * Sq * 0.15) + "px"; pf.style.top = ((q.r + 0.85) * Sq) + "px";
+            pf.style.setProperty("--x", (Math.cos(a) * d).toFixed(0) + "px"); pf.style.setProperty("--y", (-Math.abs(Math.sin(a)) * d * 0.6).toFixed(0) + "px");
+            pf.style.setProperty("--s", (0.6 + Math.random() * 0.8).toFixed(2));
+            pf.style.animationDelay = (n * 60 + Math.random() * 80) + "ms";
+            boardEl.appendChild(pf); setTimeout(function (x) { return function () { x.remove(); }; }(pf), 1100);
+          }
+        });
+      }, fx.heavy.at);
+    }
     if (reduceMotion || !fx) { return; }
     var S = boardEl.clientWidth / 9;
     fx.slides.forEach(function (sl) {
@@ -3216,9 +3246,22 @@ if (typeof document !== "undefined") {
       el.style.transition = "none";
       el.style.transform = "translate(" + ((sl.c1 - sl.c2) * S) + "px," + ((sl.r1 - sl.r2) * S) + "px)";
       void el.offsetWidth;
-      el.style.transition = "transform 190ms cubic-bezier(.3,.7,.4,1) " + sl.delay + "ms";
+      if (sl.windup) {
+        /* heave: lean back a third of a square, hold, then drive through */
+        var bx = (sl.c1 - sl.c2) * S, by = (sl.r1 - sl.r2) * S, len = Math.max(1, Math.hypot(bx, by));
+        el.style.transition = "transform " + (HEAVY_HIT - 30) + "ms cubic-bezier(.3,.0,.4,1)";
+        el.style.transform = "translate(" + (bx + bx / len * S * 0.32) + "px," + (by + by / len * S * 0.32) + "px) scale(1.08)";
+        setTimeout(function () {
+          el.style.transition = "transform 300ms cubic-bezier(.5,0,.25,1)";
+          el.style.transform = "";
+        }, HEAVY_HIT - 30);
+        setTimeout(function () { el.style.transition = ""; el.classList.remove("anim"); }, HEAVY_HIT + 340);
+        return;
+      }
+      var sdur = sl.dur || 190;
+      el.style.transition = "transform " + sdur + "ms " + (sl.dur ? "cubic-bezier(.15,.75,.3,1)" : "cubic-bezier(.3,.7,.4,1)") + " " + sl.delay + "ms";
       el.style.transform = "";
-      setTimeout(function () { el.style.transition = ""; el.classList.remove("anim"); }, 260 + sl.delay);
+      setTimeout(function () { el.style.transition = ""; el.classList.remove("anim"); }, sdur + 70 + sl.delay);
     });
     if (fx.recall) { recallFx(fx.recall, S); }
     if (fx.raise) { raiseFx(fx.raise, S); }
@@ -4795,6 +4838,16 @@ if (typeof document !== "undefined") {
     var bits = 1 + Math.round(level * 4);
     for (var i = 0; i < bits; i++) { contact(S, t + 0.25 + i * 0.12 + Math.random() * 0.05, 0.4 + Math.random() * 0.3, 0.2 * v, 0.8); }
   }
+  /* Heavy Shove impact: a deep boom, a grinding scrape and a rattle of stone. */
+  var HEAVY_HIT = 260; /* ms from the start of the move to the impact */
+  function heavySound(S, t) {
+    tone(S, t, "sine", 72, 34, 0.9, 0.85, 1, 0.3, 0.4);
+    tone(S, t, "triangle", 120, 60, 0.25, 0.35, 1, 0.3);
+    contact(S, t, 0.5, 0.9, 0);
+    scrape(S, t + 0.04, 0.42, 0.9);
+    hiss(S, t + 0.02, 0.6, "lowpass", 500, 140, 1, 0.45, 0.3, 0.4);
+    for (var i = 0; i < 6; i++) { contact(S, t + 0.12 + i * 0.07 + Math.random() * 0.04, 0.3 + Math.random() * 0.3, 0.18, 0.8); }
+  }
   /* Fire: a roaring whoosh and crackling embers. */
   function burnSound(S, t) {
     hiss(S, t, 0.5, "bandpass", 400, 1400, 0.8, 0.5, 0.3, 0.2);
@@ -4814,9 +4867,10 @@ if (typeof document !== "undefined") {
     else if (k === "shoot") { bowstring(S, t); contact(S, t + 0.09, 0.9, 0.45, 0); }
     else if (k === "pull" || k === "sacrifice") { chain(S, t); }
     else if (k === "raise") { /* the beam has its own sound (recallFx) */ }
+    else if (k === "push" && move.heavy) { heavySound(S, t + HEAVY_HIT / 1000); voice("heave"); }
     else if (k === "cleanse") { chimeNote(S, t, 880, 0.9); chimeNote(S, t + 0.08, 1318.5, 0.7); chimeNote(S, t + 0.16, 1760, 0.5); }
     else { contact(S, t, 0.85, 0.6, 0); scrape(S, t + 0.05, 0.18, 0.7); }
-    if (fallen) { fall(S, t + 0.18); }
+    if (fallen) { fall(S, t + 0.18 + (move.heavy ? HEAVY_HIT / 1000 : 0)); }
     if (crumbled) { collapseSound(S, t + 0.3); }
     if (ended) { var gt = t + (crumbled ? 2.2 : fallen ? 1.3 : 0.5); endTheme(S, gt); }
   }
@@ -5205,13 +5259,13 @@ if (typeof document !== "undefined") {
   /* Announcer voice lines (Bobby's recordings: pitched down a touch,
      short dark reverb), played with the callout. */
   /* Voice lines live in assets/voice/. Each is fetched once at load so it plays on time. */
-  var VO_SRC = { shield: "assets/voice/shield-block.mp3", pin: "assets/voice/pinned.mp3", stone: "assets/voice/petrified.mp3", sac: "assets/voice/sacrifice.mp3", fall: "assets/voice/banished.mp3", corner: "assets/voice/cornered.mp3" };
+  var VO_SRC = { heave: "assets/voice/heavy-shove.mp3", shield: "assets/voice/shield-block.mp3", pin: "assets/voice/pinned.mp3", stone: "assets/voice/petrified.mp3", sac: "assets/voice/sacrifice.mp3", fall: "assets/voice/banished.mp3", corner: "assets/voice/cornered.mp3" };
   var voRaw = {}, voBuf = {};
   if (typeof fetch === "function") { Object.keys(VO_SRC).forEach(function (k) { voRaw[k] = fetch(VO_SRC[k]).then(function (r) { return r.arrayBuffer(); }).catch(function () { return null; }); }); }
   function voice(kind) {
     if (!soundOn || !VO_SRC[kind]) { return; }
     var S = sfxCtx(); if (!S) { return; }
-    function play(buf) { var src = S.ctx.createBufferSource(), g = S.ctx.createGain(); g.gain.value = kind === "shield" ? 0.55 : 0.38; src.buffer = buf; src.connect(g); g.connect(S.out); src.start(S.ctx.currentTime + 0.03); }
+    function play(buf) { var src = S.ctx.createBufferSource(), g = S.ctx.createGain(); g.gain.value = kind === "shield" ? 0.55 : kind === "heave" ? 0.5 : 0.38; src.buffer = buf; src.connect(g); g.connect(S.out); src.start(S.ctx.currentTime + 0.03); }
     if (voBuf[kind] === true) { return; }
     if (voBuf[kind]) { play(voBuf[kind]); return; }
     if (!voRaw[kind]) { return; }
