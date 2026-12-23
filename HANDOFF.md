@@ -712,3 +712,5 @@ Artifact: publish_files with every game file (index.html, css, js, assets) in mo
 ## Dec 23 — Renames + Fear Me (?v=12231335)
 - Display names: Wraith → **The Neverbourne** (Bobby's spelling; card title shows "The Neverbourne", NAME map "Neverbourne"; plural also "the Neverbourne"), Brute → **Broth** (plural Broths), Archer → **Birdsong** (plural Birdsong). Internal type ids (wraith/brute/archer), CSS classes, notation letters and puzzle titles (e.g. "Brute Force", progress is keyed by title) unchanged.
 - assets/voice/fear-me.mp3 (FearMe.wav, 3.6 s) plays right when the "Petrified" voice line ends (src.onended in voice(), VO kind "fear").
+
+- Fear Me gain lowered 0.38 → 0.12 (~10 dB) after Bobby: "way too loud". (?v=12231340)
