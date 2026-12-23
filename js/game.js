@@ -975,6 +975,18 @@ if (typeof document !== "undefined") {
     }
     clearTimeout(coTimer); coTimer = setTimeout(function () { el.hidden = true; el.innerHTML = ""; }, kind === "void" || kind === "fed" ? 4800 : kind === "spyre" ? 3600 : kind === "recall" ? 1650 : 1500);
   }
+  /* Stilltongue (Dec 23): a small terrified face pops up over each piece
+     the Neverbourne just turned to stone, then fades away. */
+  function fearFaces(pieces) {
+    pieces.forEach(function (p, i) {
+      for (var r = 0; r < 9; r++) { for (var c = 0; c < 9; c++) { if (board[r][c] === p) {
+        var f = document.createElement("div"); f.className = "fxFear";
+        f.style.left = (c * 100 / 9) + "%"; f.style.top = (r * 100 / 9) + "%";
+        f.innerHTML = '<i style="animation-delay:' + (i * 90) + 'ms"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10.5" fill="#f4efe2" stroke="#2a2420" stroke-width="1.6"/><path d="M6.6 7.4l3 1.1M17.4 7.4l-3 1.1" stroke="#2a2420" stroke-width="1.4" stroke-linecap="round"/><circle cx="8.6" cy="10.6" r="1.5" fill="#2a2420"/><circle cx="15.4" cy="10.6" r="1.5" fill="#2a2420"/><ellipse cx="12" cy="16.4" rx="2.3" ry="3" fill="#2a2420"/></svg></i>';
+        boardEl.appendChild(f); setTimeout(function () { f.remove(); }, 1700 + i * 90);
+      } } }
+    });
+  }
   function stoneSet(b) {
     var out = {};
     for (var r = 0; r < 9; r++) {
@@ -1183,8 +1195,9 @@ if (typeof document !== "undefined") {
     Object.keys(after).forEach(function (k) { if (!stonesBefore[k]) { (hitsMe(after[k]) ? fresh : theirs).push(after[k]); } });
     if (fresh.length || theirs.length) {
       var list = fresh.length ? fresh : theirs;
+      fearFaces(fresh.concat(theirs));
       callout("stone", "Petrified!",
-        list.length > 1 ? "The Neverbourne's gaze turns " + list.length + " pieces to stone." : whose(list[0]) + " turns to stone.", !fresh.length);
+        list.length > 1 ? "Fear turns " + list.length + " pieces to stone." : whose(list[0]) + " is struck with fear and turns to stone.", !fresh.length);
       return;
     }
   }
@@ -1624,17 +1637,17 @@ if (typeof document !== "undefined") {
   var PX_GARG = {"w":{"s":"#b8b1a5","S":"#857e73","e":"#ffb02e","m":"#2a2622"},"b":{"s":"#6d6274","S":"#463d4d","e":"#c99bff","m":"#0e0a12"}}; /* the Gargoyle is carved stone */
   var PX_PAL = {"w":{".":null,"o":"#1a1210","a":"#efe3c8","b":"#c9b48c","h":"#fffaf0","s":"#e8b78a","S":"#bf8a5e","e":"#2a1a12","g":"#d9a531","r":"#2fd18a","m":"#2a1418","n":"#7a4a28","w":"#ffffff"},"b":{".":null,"o":"#08050a","a":"#4a3c52","b":"#241b28","h":"#6c5a74","s":"#b9a2bd","S":"#86688d","e":"#c99bff","g":"#9b5cff","r":"#c98bff","m":"#120a16","n":"#1a1020","w":"#efe6f7"}};
   var PX_BG = {"w":["#9a7448","#6b4a2a"],"b":["#2a1640","#12091c"]};
-  var PIECE_ROLE = { queen: "The objective", highguard: "Tank \u00b7 bodyguard", infantry: "Striker", spear: "Striker", brute: "Bruiser",
-    archer: "Ranged control", mage: "Support", wraith: "Control \u00b7 disruptor", gargoyle: "Assassin \u00b7 utility" };
+  var PIECE_ROLE = { queen: "The objective", highguard: "Tank \u00b7 bodyguard", infantry: "Striker", spear: "Striker", brute: "The Last Dimlit",
+    archer: "The Heartstring", mage: "Support", wraith: "of the Eldspoke", gargoyle: "Assassin \u00b7 utility" };
   /* Short and simple, for a glance mid-game (the full rules live in How to play). */
   var CARD_MOVES = {
     queen: [["shove", "Moved by allies", "Your pieces can shove or swap her to safety."], ["swap", "Protect her", "Lose her and you lose."]],
     highguard: [["recall", "Recall", "Once a game: swaps with her from anywhere."], ["swap", "Swap", "Swaps with her when beside her."], ["shield", "Shield", "Arrows can't pin or push him."]],
     infantry: [["move", "Charge", "Moves 1 or 2 squares in a line."], ["shove", "Shove", "Runs into a piece and shoves it 1."]],
-    brute: [["shove", "Heavy shove", "Shoves 1 piece, or a row of 2."], ["move", "Step", "Steps 1, any way."]],
-    archer: [["shoot", "Shot", "Fires straight or diagonal, at any distance."], ["shove", "Pin & push", "Knocks the target back 1 and pins it."]],
+    brute: [["shove", "Light Touch", "Shoves 1 piece, or a row of 2."], ["move", "Step", "Steps 1, any way."]],
+    archer: [["shoot", "Perfect Pitch", "Fires straight or diagonal, any distance. Knocks the target back 1 and pins it."], ["move", "Step & shove", "Steps 1, shoves 1."]],
     mage: [["raise", "Raise the dead", "Gives his life to bring a fallen piece back."], ["stone", "Petrify-proof", "The Neverbourne can't petrify him."], ["move", "Step & shove", "Steps 1, shoves 1."]],
-    wraith: [["stone", "Petrify", "Enemies straight beside it turn to stone."], ["jump", "L-leap", "Leaps in an L, over anything."]],
+    wraith: [["stone", "Stilltongue", "Passive: enemies straight beside it are struck with fear and turn to stone."], ["jump", "L-leap", "Leaps in an L, over anything."]],
     gargoyle: [["sacrifice", "Sacrifice", "On the edge: drags an enemy down with him."], ["jump", "Jump 2", "Leaps 2 squares, over pieces."], ["pull", "Pull", "Steps back and drags a piece in."]]
   };
   /* The first row of each card is the piece's special (highlighted); the
@@ -1713,7 +1726,8 @@ if (typeof document !== "undefined") {
         (sp ? '<i class="pcTag">Special</i>' : "") + '<b>' + l[1] + "</b><small>" + l[2] + "</small></span></div>";
     }).join("");
     /* the weakness sits in the header, right of the name, so the card keeps its height */
-    var weak = CARD_WEAK[t] ? '<span class="pcWeakH"><span class="pcIco">' + CARD_ICON.weak + '</span><span><b>Weakness</b><small>' + CARD_WEAK[t] + "</small></span></span>" : "";
+    var SHOW_WEAK = false; /* Dec 23: Bobby dropped the weakness line from cards */
+    var weak = SHOW_WEAK && CARD_WEAK[t] ? '<span class="pcWeakH"><span class="pcIco">' + CARD_ICON.weak + '</span><span><b>Weakness</b><small>' + CARD_WEAK[t] + "</small></span></span>" : "";
     pieceCardEl.className = p.color === "w" ? "light" : "dark";
     pxAnim.t = 0; pxAnim.blinkAt = 12 + Math.floor(Math.random() * 10);
     pieceCardEl.innerHTML = '<div class="pcArt"><img alt="" data-type="' + p.type + '" data-color="' + p.color + '" src="' + portraitURL(p.type, p.color) + '"></div>' +
@@ -2030,7 +2044,7 @@ if (typeof document !== "undefined") {
     render(colorName(turn) + " to move",
       (p.pinned && p.type === "queen" ? "Pinned! An arrow nailed your Empress: no Recall, swap, shove or pull on her this turn." :
        p.pinned ? "Pinned! Your " + NAME[p.type] + " was hit by an arrow and can't move this turn." :
-       haunted(board, r, c, p.color) ? "Petrified! Your " + NAME[p.type] + " is turned to stone by the enemy Neverbourne beside it. It's free when the Neverbourne leaves or gets shot." :
+       haunted(board, r, c, p.color) ? "Petrified! Your " + NAME[p.type] + " is frozen in fear, turned to stone by the enemy Neverbourne beside it. It's free when the Neverbourne leaves or gets shot." :
        pieceLabel(p) + (selectedMoves.length ? "" : ": no moves") + recallNote(p)) +
       (extraHint ? " " + extraHint : ""));
   }
@@ -4879,7 +4893,7 @@ if (typeof document !== "undefined") {
     /* One sound per kind of action: every move sounds the same, every
        push the same, every pull the same; arrows have their own. */
     if (k === "move" || k === "swap") { contact(S, t, 1, 0.55, 0); }
-    else if (k === "shoot") { bowstring(S, t); contact(S, t + 0.09, 0.9, 0.45, 0); }
+    else if (k === "shoot") { voice("bird"); contact(S, t + 0.09, 0.9, 0.45, 0); }
     else if (k === "pull" || k === "sacrifice") { chain(S, t); }
     else if (k === "raise") { /* the beam has its own sound (recallFx) */ }
     else if (k === "push" && move.heavy) { heavySound(S, t + HEAVY_HIT / 1000); voice("heave"); }
@@ -5296,13 +5310,13 @@ if (typeof document !== "undefined") {
   /* Announcer voice lines (Bobby's recordings: pitched down a touch,
      short dark reverb), played with the callout. */
   /* Voice lines live in assets/voice/. Each is fetched once at load so it plays on time. */
-  var VO_SRC = { heave: "assets/voice/heavy-shove.mp3", shield: "assets/voice/shield-block.mp3", pin: "assets/voice/pinned.mp3", stone: "assets/voice/petrified.mp3", fear: "assets/voice/fear-me.mp3", sac: "assets/voice/sacrifice.mp3", fall: "assets/voice/banished.mp3", corner: "assets/voice/cornered.mp3" };
+  var VO_SRC = { heave: "assets/voice/heavy-shove.mp3", shield: "assets/voice/shield-block.mp3", pin: "assets/voice/pinned.mp3", stone: "assets/voice/petrified.mp3", fear: "assets/voice/fear-me.mp3", bird: "assets/voice/birdsong.mp3", sac: "assets/voice/sacrifice.mp3", fall: "assets/voice/banished.mp3", corner: "assets/voice/cornered.mp3" };
   var voRaw = {}, voBuf = {};
   if (typeof fetch === "function") { Object.keys(VO_SRC).forEach(function (k) { voRaw[k] = fetch(VO_SRC[k]).then(function (r) { return r.arrayBuffer(); }).catch(function () { return null; }); }); }
   function voice(kind) {
     if (!soundOn || !VO_SRC[kind]) { return; }
     var S = sfxCtx(); if (!S) { return; }
-    function play(buf) { var src = S.ctx.createBufferSource(), g = S.ctx.createGain(); g.gain.value = kind === "shield" ? 0.55 : kind === "heave" ? 0.5 : kind === "fear" ? 0.12 : 0.38; src.buffer = buf; src.connect(g); g.connect(S.out); src.start(S.ctx.currentTime + 0.03); if (kind === "stone") { setTimeout(function () { voice("fear"); }, Math.max(0, buf.duration - 0.4) * 1000 + 30); } }
+    function play(buf) { var src = S.ctx.createBufferSource(), g = S.ctx.createGain(); g.gain.value = kind === "shield" ? 0.55 : kind === "heave" ? 0.5 : kind === "fear" ? 0.12 : kind === "bird" ? 0.45 : 0.38; src.buffer = buf; src.connect(g); g.connect(S.out); src.start(S.ctx.currentTime + 0.03); if (kind === "stone") { setTimeout(function () { voice("fear"); }, Math.max(0, buf.duration - 0.4) * 1000 + 30); } }
     if (voBuf[kind] === true) { return; }
     if (voBuf[kind]) { play(voBuf[kind]); return; }
     if (!voRaw[kind]) { return; }
