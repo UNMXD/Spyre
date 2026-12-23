@@ -543,7 +543,7 @@ if (typeof document !== "undefined") {
      ~  swap   !  sacrifice.  + a piece fell,  # the Empress fell. */
   var LETTER = { queen: "E", wall: "W", mage: "M", highguard: "T", spear: "S",
     archer: "A", gargoyle: "G", wraith: "R", infantry: "V", brute: "B" };
-  var SIGN = { move: "-", push: ">", shoot: "*", pull: "<", draw: "<<", swap: "~", sacrifice: "!", raise: "^" };
+  var SIGN = { move: "-", push: ">", shoot: "*", pull: "<", draw: "<<", stomp: "o", swap: "~", sacrifice: "!", raise: "^" };
   function sqName(r, c) { return "abcdefghi"[c] + (9 - r); }
   function notate(move, type, fallen) {
     var tr = move.targetR !== undefined ? move.targetR : move.toR;
@@ -1169,6 +1169,7 @@ if (typeof document !== "undefined") {
     if (cq) { queenCallout(cq, "crumble"); return; }
     if (crumbled) { callout("crumble", "Collapse!", crumbled.length ? crumbled.length + (crumbled.length === 1 ? " piece falls" : " pieces fall") + " into the void." : "The edge falls into the void."); return; }
     var sm = fallen && !hitsMe(fallen);
+    if (move.kind === "stomp") { callout("stomp", "Fat Foot!", "The floor caves in.", !hitsMe(mover)); return; }
     if (move.kind === "raise") { callout("raise", "Risen!", "", !hitsMe(mover)); return; }
     if (move.recall && !fallen) { callout("recall", "Recalled!", "", !hitsMe(mover)); return; }
     if (move.kind === "sacrifice" && fallen) {
@@ -1643,7 +1644,7 @@ if (typeof document !== "undefined") {
     queen: [["shove", "Moved by allies", "Your pieces can shove or swap her to safety."], ["swap", "Protect her", "Lose her and you lose."]],
     highguard: [["recall", "Recall", "Once a game: swaps with her from anywhere."], ["swap", "Swap", "Swaps with her when beside her."], ["shield", "Shield", "Arrows can't pin or push him."]],
     infantry: [["move", "Charge", "Moves 1 or 2 squares in a line."], ["shove", "Shove", "Runs into a piece and shoves it 1."]],
-    brute: [["shove", "Light Touch", "Shoves 1 piece, or a row of 2."], ["move", "Step", "Steps 1, any way."]],
+    brute: [["shove", "Light Touch", "Shoves 1 piece, or a row of 2."], ["stomp", "Fat Foot", "Once a game: stomps a hole in the floor beside him."], ["move", "Step", "Steps 1, any way."]],
     archer: [["shoot", "Perfect Pitch", "Fires straight or diagonal, any distance. Knocks the target back 1 and pins it."], ["move", "Step & shove", "Steps 1, shoves 1."]],
     mage: [["raise", "Raise the dead", "Gives his life to bring a fallen piece back."], ["stone", "Petrify-proof", "The Neverbourne can't petrify him."], ["move", "Step & shove", "Steps 1, shoves 1."]],
     wraith: [["stone", "Stilltongue", "Passive: enemies straight beside it are struck with fear and turn to stone."], ["jump", "L-leap", "Leaps in an L, over anything."]],
@@ -1651,7 +1652,7 @@ if (typeof document !== "undefined") {
   };
   /* The first row of each card is the piece's special (highlighted); the
      Empress has none. One short weakness line sits at the bottom, muted. */
-  var CARD_SPECIAL = { highguard: 1, infantry: 1, brute: 1, archer: 1, mage: 1, wraith: 1, gargoyle: 1 };
+  var CARD_SPECIAL = { highguard: 1, infantry: 1, brute: 2, archer: 1, mage: 1, wraith: 1, gargoyle: 1 };
   var CARD_WEAK = {
     queen: "Can't move on her own.",
     highguard: "Slow, and can still be shoved.",
@@ -1714,13 +1715,14 @@ if (typeof document !== "undefined") {
     if (!pieceCardEl) { return; }
     var at = selected || cardAt;
     var p = at && board[at.r] && board[at.r][at.c];
-    var key = p ? p.type + p.color : "";
+    var key = p ? p.type + p.color + (p.stomped ? "s" : "") : "";
     if (key === pieceCardKey) { return; }
     pieceCardKey = key;
     if (!p) { pieceCardEl.className = "empty"; pieceCardEl.innerHTML = '<div class="pcArt"></div><div class="pcHead"><small class="pcRole">Tap a piece to see who it is and how it moves.</small></div>'; return; }
     var t = p.type === "spear" ? "infantry" : p.type;
     var lines = (CARD_MOVES[t] || []).map(function (l, i) {
-      var sp = i === 0 && CARD_SPECIAL[t];
+      var sp = i < (CARD_SPECIAL[t] || 0);
+      if (l[0] === "stomp" && p.stomped) { l = [l[0], l[1], "Used: he's made his hole."]; }
       return '<div class="pcRow' + (sp ? " pcSpecial" : "") + '"><span class="pcIco">' + (CARD_ICON[l[0]] || ACT_ICON[l[0]] || "") + '</span><span>' +
         (sp ? '<i class="pcTag">Special</i>' : "") + '<b>' + l[1] + "</b><small>" + l[2] + "</small></span></div>";
     }).join("");
@@ -1734,6 +1736,7 @@ if (typeof document !== "undefined") {
       '<div class="pcRows">' + lines + "</div>";
   }
   function render(status, hint) {
+    useHoles(board);
     try { renderPieceCard(); } catch (e) {}
     renderDoom();
     renderEdgeGlow();
@@ -1902,7 +1905,7 @@ if (typeof document !== "undefined") {
            they become open drops when the edge falls. */
         var onRing = Math.min(r, 8 - r, c, 8 - c) === RING ||
           ((r === RING + 1 || r === 7 - RING) && (c === RING + 1 || c === 7 - RING));
-        var gone = !inside(r, c) || (RING > 0 && isCorner(r, c)) || (PYRE_LIT && r === 4 && c === 4);
+        var gone = !inside(r, c) || (RING > 0 && isCorner(r, c)) || (PYRE_LIT && r === 4 && c === 4) || isHole(r, c);
         var cls = "sq" + (gone ? " gone" + (r === 4 && c === 4 ? " pyre" : "") : isCorner(r, c) ? " corner" :
             (r === 4 && c === 4 && !PYRE_LIT && !setupMode && PYRE_AT - ply > 0 && PYRE_AT - ply <= 10) ? crackCls(PYRE_AT - ply, r, c) :
             (RING < MAX_RING && onRing && !setupMode && crumbleLeft(ply) <= 10 ? crackCls(crumbleLeft(ply), r, c) : "")) +
@@ -1927,7 +1930,7 @@ if (typeof document !== "undefined") {
         var isCorneredQ = !!(p && p.type === "queen" && tt && tt.r === r && tt.c === c);
         /* Warded: the Neverbourne is beside it but its Mage stops the petrify. */
         var isWarded = !!(p && !isHaunted && p.type !== "queen" && p.type !== "mage" && p.type !== "wraith" && mageWard(board, r, c) && haunted0(board, r, c));
-        var pieceKey = p ? p.color + ":" + p.type + (p.pinned ? ":pin" : "") + (isHaunted ? ":haunt" : "") + (isWarded ? ":ward" : "") + (p.recalled ? ":rc" : "") +
+        var pieceKey = p ? p.color + ":" + p.type + (p.pinned ? ":pin" : "") + (isHaunted ? ":haunt" : "") + (isWarded ? ":ward" : "") + (p.recalled ? ":rc" : "") + (p.stomped ? ":st" : "") +
           (inDanger ? ":danger" : "") + (isCorneredQ ? ":cornered" : "") : "";
         if (st.piece !== pieceKey) {
           var wasHaunted = !!st.piece && st.piece.indexOf(":haunt") >= 0;
@@ -1941,7 +1944,7 @@ if (typeof document !== "undefined") {
             els.piece.className = "piece " + p.color + " " + p.type + (isHaunted ? " haunted" : "") +
               (rcLand && rcLand.r === r && rcLand.c === c && Date.now() < rcLand.until ? " " + (rcLand.cls || "rcDown") : "") +
               (inDanger ? " danger" : "") + (isCorneredQ ? " cornered" : "") +
-              " pop" + st.pop + (p.pinned ? " pinned" : "") + (p.recalled ? " recalled" : "") + (isWarded ? " warded" : "");
+              " pop" + st.pop + (p.pinned ? " pinned" : "") + (p.recalled ? " recalled" : "") + (p.stomped ? " stomped" : "") + (isWarded ? " warded" : "");
             /* A fresh pin shows when the arrow actually reaches the piece. */
             var pd = 0;
             if (p.pinned && lastMove && lastMove.kind === "shoot" && viewIndex === null) { /* arrow flight time */
@@ -2554,7 +2557,7 @@ if (typeof document !== "undefined") {
     }
     return m.toR + "," + m.toC;
   }
-  var CHOICE_WORD = { move: "move", push: "push", swap: "swap", pull: "pull",
+  var CHOICE_WORD = { move: "move", push: "push", swap: "swap", pull: "pull", stomp: "Fat Foot",
     shoot: "shoot", sacrifice: "pull over the cliff" };
   /* Choice icons, drawn pointing north and turned toward the action.
      Push: one bold arrow the way the piece is driven. Swap: two arrows
@@ -2642,7 +2645,7 @@ if (typeof document !== "undefined") {
         /* Icons, no words: what the move does at a glance. */
         var k = o.move.kind;
         var ic = k === "raise" ? "raise_" + o.move.raise : k === "push" ? "shove" : k === "pull" || k === "draw" ? "pull" : k === "swap" ? (o.move.recall ? "recall" : "swap") :
-          k === "shoot" ? "shoot" : k === "sacrifice" ? "sacrifice" : k === "cleanse" ? "cleanse" : o.move.jump ? "jump" : "move";
+          k === "shoot" ? "shoot" : k === "sacrifice" ? "sacrifice" : k === "cleanse" ? "cleanse" : k === "stomp" ? "stomp" : o.move.jump ? "jump" : "move";
         /* Shove and pull point the way the piece will go. */
         var rot = "";
         if (ic === "shove" || ic === "pull") {
@@ -2675,6 +2678,7 @@ if (typeof document !== "undefined") {
       swap: "<svg viewBox='0 0 24 24' fill='currentColor' stroke='none'><path d='M7.5 3 L12 8.5 H9.4 V21 H5.6 V8.5 H3 Z'/><path d='M16.5 21 L12 15.5 H14.6 V3 H18.4 V15.5 H21 Z'/></svg>",
       shoot: "<circle cx='12' cy='12' r='8.5'/><circle cx='12' cy='12' r='4'/><circle cx='12' cy='12' r='1' fill='currentColor'/>",
       sacrifice: "<path d='M12 3C7.3 3 4 6.2 4 10.4c0 2.5 1.1 4.3 3 5.4V19c0 .8.6 1.4 1.4 1.4h7.2c.8 0 1.4-.6 1.4-1.4v-3.2c1.9-1.1 3-2.9 3-5.4C20 6.2 16.7 3 12 3z' stroke-width='2'/><circle cx='8.9' cy='11' r='2' fill='currentColor' stroke='none'/><circle cx='15.1' cy='11' r='2' fill='currentColor' stroke='none'/><path d='M12 13.6l-1 2h2z' fill='currentColor' stroke-width='1'/><path d='M7.2 17.4h9.6' stroke-width='1.4'/><path d='M9.6 17.4v3M12 17.4v3M14.4 17.4v3' stroke-width='1.4'/>",
+      stomp: "<path d='M8 3.5h5.5v7.5l5 2.2c1.3.6 2 1.6 2 3V17H6.5v-3.2L8 11z' fill='currentColor' stroke-width='1.4'/><path d='M3 20.5h4M10 20.5h4M17 20.5h4' stroke-width='2'/>",
       jump: "<path d='M3.5 18C5 9 15 6 19 15'/><path d='M14.5 14.5 19.5 16l1-5'/><path d='M3 21h18' stroke-width='1.6' opacity='0.5'/>",
       cleanse: "<path d='M12 2.5v5M12 16.5v5M2.5 12h5M16.5 12h5M5.3 5.3l3.2 3.2M15.5 15.5l3.2 3.2M18.7 5.3l-3.2 3.2M8.5 15.5l-3.2 3.2' stroke-width='2'/><circle cx='12' cy='12' r='2.2' fill='currentColor' stroke='none'/>",
       recall: "<circle cx='12' cy='12' r='9.5' stroke-width='1.8' stroke-dasharray='3 3'/><path d='M7.5 15h9l.9-5.6-3.1 2.2L12 8l-2.3 3.6-3.1-2.2z' fill='currentColor' stroke-width='1.4'/>",
@@ -2910,6 +2914,10 @@ if (typeof document !== "undefined") {
     } else if (m.kind === "cleanse") {
       fx.spell = { r: m.targetR, c: m.targetC };
       fx.zap = { r1: m.fromR, c1: m.fromC, r2: m.targetR, c2: m.targetC, white: true };
+    } else if (m.kind === "stomp") {
+      /* Fat Foot: a heavy stomp, the ground shakes, the square caves in */
+      fx.heavy = { line: [{ r: m.toR, c: m.toC }], at: 60 };
+      fx.hole = { r: m.toR, c: m.toC };
     } else if (m.kind === "draw") {
       fx.zap = { r1: m.fromR, c1: m.fromC, r2: m.targetR, c2: m.targetC };
       if (m.falls) {
@@ -3168,6 +3176,25 @@ if (typeof document !== "undefined") {
     var b = squareEls[r][c].btn.getBoundingClientRect();
     return { x: (b.left + b.width / 2) * devicePixelRatio, y: (b.top + b.height / 2) * devicePixelRatio, w: b.width * devicePixelRatio };
   }
+  /* Fat Foot: the stomped tile cracks into four shards that drop away into the dark. */
+  function holeFx(t) {
+    var S = boardEl.clientWidth / 9, mx = 35 + Math.random() * 30, my = 35 + Math.random() * 30, ex = 20 + Math.random() * 60, ey = 20 + Math.random() * 60;
+    var bg = (t.r + t.c) % 2 ? "#b58863" : "#f0d9b5";
+    ["polygon(0 0, " + ex + "% 0, " + mx + "% " + my + "%, 0 " + ey + "%)",
+     "polygon(" + ex + "% 0, 100% 0, 100% " + (100 - ey) + "%, " + mx + "% " + my + "%)",
+     "polygon(100% " + (100 - ey) + "%, 100% 100%, " + (100 - ex) + "% 100%, " + mx + "% " + my + "%)",
+     "polygon(0 " + ey + "%, " + mx + "% " + my + "%, " + (100 - ex) + "% 100%, 0 100%)"].forEach(function (poly, j) {
+      var d = document.createElement("div");
+      d.className = "fallShard";
+      d.style.left = (t.c * S) + "px"; d.style.top = (t.r * S) + "px"; d.style.width = d.style.height = S + "px";
+      d.style.backgroundColor = bg; d.style.clipPath = poly;
+      d.style.setProperty("--dx", ((Math.random() - 0.5) * 30) + "%");
+      d.style.setProperty("--rot", ((Math.random() - 0.5) * 120) + "deg");
+      d.style.animationDelay = (90 + j * 40 + Math.random() * 30) + "ms";
+      boardEl.appendChild(d);
+      setTimeout(function () { d.remove(); }, 1700);
+    });
+  }
   function collapseFx(old) {
     if (reduceMotion) { return; }
     var S = boardEl.clientWidth / 9, gone = old.filter(function (t) { return !inside(t.r, t.c) || isCorner(t.r, t.c); });
@@ -3245,6 +3272,7 @@ if (typeof document !== "undefined") {
     if (soundOn) { var Sx = sfxCtx(); if (Sx) { var t0 = Sx.ctx.currentTime + 0.02; tone(Sx, t0, "sine", 120, 40, 0.8, 0.8, 1, 0.3, 0.5); burnSound(Sx, t0); } }
   }
   function playFx(fx) {
+    if (fx && fx.hole && !reduceMotion) { holeFx(fx.hole); }
     if (fx && fx.heavy && !reduceMotion) {
       /* Heavy Shove impact: the ground shakes and dust bursts under the shoved row */
       setTimeout(function () {
@@ -4592,7 +4620,7 @@ if (typeof document !== "undefined") {
   /* Each diagram is a 5x5 corner of the board: the piece in White, a
      few example pieces, and the same markers the game shows. Keys are
      "row,col": [marker, piece type, piece color]. */
-  var GUIDE = [["queen", [["Never moves on her own.", {"2,2": ["", "queen", "w"]}], ["When the enemy could throw her off next turn, her square turns red: you're cornered. Save her with your other pieces.", {"2,2": ["", "queen", "w", "red"], "2,1": ["", "spear", "b"], "3,2": ["", "highguard", "w"]}], ["Your pieces can push, pull or swap her, but never off the edge.", {"2,2": ["ring swap", "queen", "w"], "3,2": ["", "highguard", "w"]}], ["An enemy arrow can pin her (she pulses red): then your side can't swap, Recall, shove or pull her on your next turn.", {"2,2": ["pinned", "queen", "w"], "4,2": ["", "archer", "b"]}]]], ["highguard", [["Steps 1 square, any direction.", {"1,1": ["dot"], "1,2": ["dot"], "1,3": ["dot"], "2,1": ["dot"], "2,3": ["dot"], "3,1": ["dot"], "3,2": ["dot"], "3,3": ["dot"], "2,2": ["", "highguard", "w"]}], ["Swaps places only with his own Empress beside him.", {"2,2": ["", "highguard", "w"], "3,2": ["ring swap", "queen", "w"]}], ["His shield blocks arrows: he can't be shot or pinned. Anyone can still shove or pull him.", {"2,2": ["", "highguard", "w"], "3,2": ["", "queen", "w"], "0,2": ["", "archer", "b"]}], ["Recall, once per game: he and his Empress trade places from anywhere on the board. Once used, her Recall ring shows grey. Not while pinned or petrified.", {"0,0": ["", "highguard", "w"], "4,4": ["ring swap", "queen", "w"]}], ["Shoves the piece beside him 1 square, any direction.", {"2,2": ["", "highguard", "w"], "1,2": ["ring", "infantry", "b"], "0,2": ["dot"]}]]], ["archer", [["Steps 1 square, any direction.", {"4,2": ["", "archer", "w"], "3,1": ["dot"], "3,2": ["dot"], "3,3": ["dot"], "4,1": ["dot"], "4,3": ["dot"]}], ["Shoots straight or diagonal. The arrow hits the first piece in its way; your own pieces block it.", {"4,2": ["", "archer", "w"], "1,2": ["ring shoot", "spear", "b"], "0,2": ["", "gargoyle", "b"], "2,0": ["ring shoot", "brute", "b"]}], ["The enemy hit is knocked back 1 square and pinned (it pulses red): it can't move on its next turn.", {"4,2": ["", "archer", "w"], "0,2": ["pinned", "brute", "b"]}], ["If something is right behind it, it isn't knocked back, just pinned.", {"4,2": ["", "archer", "w"], "3,1": ["pinned", "brute", "b"], "2,0": ["", "brute", "b"]}], ["Spyre fire: once the Spyre is open, an arrow shot through it turns purple and knocks the target back 2 squares.", {"4,2": ["", "archer", "w"], "2,2": ["", "", "", "gap"], "1,2": ["ring shoot spyreFire", "brute", "b"]}], ["You can shoot a Templar, but his shield laughs it off: he isn't pinned or knocked back, and your turn is spent.", {"4,2": ["", "archer", "w"], "2,2": ["", "highguard", "b"], "1,2": ["", "queen", "b"]}], ["Shoves the piece beside him 1 square, any direction, friend or enemy.", {"2,2": ["", "archer", "w"], "1,2": ["ring", "infantry", "w"], "0,2": ["dot"]}]]], ["mage", [["Steps 1 square, any direction.", {"1,1": ["dot"], "1,2": ["dot"], "1,3": ["dot"], "2,1": ["dot"], "2,3": ["dot"], "3,1": ["dot"], "3,2": ["dot"], "3,3": ["dot"], "2,2": ["", "mage", "w"]}], ["Immune to petrify: the Neverbourne's gaze can't turn him to stone.", {"2,2": ["", "mage", "w"], "2,3": ["", "wraith", "b"]}], ["Raise the dead: select him and tap the arrow above him, then pick one of your fallen pieces. It rises on his square and he is gone.", {"2,2": ["", "mage", "w"]}], ["Any fallen piece can come back, but never the Empress: once she falls, it's over. Not while he's pinned or petrified.", {"2,2": ["", "brute", "w"]}], ["Shoves the piece beside him 1 square, any direction, friend or enemy.", {"2,2": ["", "mage", "w"], "1,2": ["ring", "infantry", "b"], "0,2": ["dot"]}]]], ["gargoyle", [["Steps 1 square, any direction.", {"1,1": ["dot"], "1,2": ["dot"], "1,3": ["dot"], "2,1": ["dot"], "2,3": ["dot"], "3,1": ["dot"], "3,2": ["dot"], "3,3": ["dot"], "2,2": ["", "gargoyle", "w"]}], ["Jumps exactly 2 squares in any straight line, over a piece or not, onto an empty square. Never over the Spyre.", {"2,2": ["", "gargoyle", "w"], "1,2": ["", "infantry", "b"], "0,2": ["dot"], "2,3": ["", "spear", "w"], "2,4": ["dot"], "0,0": ["dot"], "4,2": ["dot"], "4,4": ["dot"], "2,0": ["dot"], "0,4": ["dot"], "4,0": ["dot"]}], ["Pulls a piece: he steps back and it takes his square.", {"2,2": ["", "gargoyle", "w"], "1,2": ["ring pull", "spear", "b"], "3,2": ["dot"]}], ["Shoves the piece beside him 1 square, any direction.", {"2,2": ["", "gargoyle", "w"], "1,2": ["ring", "infantry", "b"], "0,2": ["dot"]}], ["Sacrifice: standing on the edge, he goes over and drags an enemy beside him down with him, whichever side it's on.", {"0,0": ["", "", "", "gap"], "0,1": ["", "", "", "gap"], "0,2": ["", "", "", "gap"], "0,3": ["", "", "", "gap"], "0,4": ["", "", "", "gap"], "1,2": ["", "gargoyle", "w"], "1,3": ["ring pull", "archer", "b"]}]]], ["wraith", [["Leaps in an L, over anything: 2 squares one way, 1 the other.", {"2,2": ["", "wraith", "w"], "0,1": ["dot"], "0,3": ["dot"], "1,0": ["dot"], "1,4": ["dot"], "3,0": ["dot"], "3,4": ["dot"], "4,1": ["dot"], "4,3": ["dot"]}], ["Enemies straight beside it (not diagonal) turn to stone: they can't move or act until it leaves. The Neverbourne, Mages and the Empress can't be petrified.", {"2,2": ["", "wraith", "w"], "1,2": ["stone", "brute", "b"], "2,3": ["stone", "archer", "b"], "1,1": ["", "infantry", "b"]}], ["A stony mist links it to every piece it holds, and their lower half turns to stone, so you can see whose piece it is and which Neverbourne to deal with.", {"2,2": ["", "wraith", "b"], "2,1": ["stone", "brute", "w"], "3,2": ["stone", "archer", "w"]}], ["Hit it with an arrow and it's pinned: a pinned Neverbourne can't petrify, so everything it held is free until the shooter's next move is done.", {"2,2": ["pinned", "wraith", "b"], "4,2": ["", "archer", "w"], "1,2": ["", "brute", "w"]}], ["It never pushes, pulls or shoots, and can be pushed, pulled and shot like anything.", {"2,2": ["ring", "wraith", "w"], "1,1": ["", "infantry", "b"]}]]], ["infantry", [["Moves 1 or 2 squares in a straight line, any direction. A 2-square move needs the square between to be empty.", {"1,1": ["dot"], "1,2": ["dot"], "1,3": ["dot"], "2,1": ["dot"], "2,3": ["dot"], "3,1": ["dot"], "3,2": ["dot"], "3,3": ["dot"], "2,2": ["", "infantry", "w"]}], ["Charging 2 squares into a piece shoves it 1 square on, and he takes its square.", {"3,2": ["", "infantry", "w"], "1,2": ["ring", "infantry", "b"], "0,2": ["dot"]}], ["Moving 1 square into a piece shoves it 1 square on, any direction.", {"2,2": ["", "infantry", "w"], "1,3": ["ring", "infantry", "b"], "2,1": ["ring", "archer", "w"]}]]], ["brute", [["Steps 1 square, any direction.", {"1,1": ["dot"], "1,2": ["dot"], "1,3": ["dot"], "2,1": ["dot"], "2,3": ["dot"], "3,1": ["dot"], "3,2": ["dot"], "3,3": ["dot"], "2,2": ["", "brute", "w"]}], ["Shoves the piece beside him, or a row of 2, 1 square on. Any direction, friend or enemy.", {"3,2": ["", "brute", "w"], "2,2": ["ring", "infantry", "b"], "1,2": ["", "archer", "b"], "0,2": ["dot"]}]]]];
+  var GUIDE = [["queen", [["Never moves on her own.", {"2,2": ["", "queen", "w"]}], ["When the enemy could throw her off next turn, her square turns red: you're cornered. Save her with your other pieces.", {"2,2": ["", "queen", "w", "red"], "2,1": ["", "spear", "b"], "3,2": ["", "highguard", "w"]}], ["Your pieces can push, pull or swap her, but never off the edge.", {"2,2": ["ring swap", "queen", "w"], "3,2": ["", "highguard", "w"]}], ["An enemy arrow can pin her (she pulses red): then your side can't swap, Recall, shove or pull her on your next turn.", {"2,2": ["pinned", "queen", "w"], "4,2": ["", "archer", "b"]}]]], ["highguard", [["Steps 1 square, any direction.", {"1,1": ["dot"], "1,2": ["dot"], "1,3": ["dot"], "2,1": ["dot"], "2,3": ["dot"], "3,1": ["dot"], "3,2": ["dot"], "3,3": ["dot"], "2,2": ["", "highguard", "w"]}], ["Swaps places only with his own Empress beside him.", {"2,2": ["", "highguard", "w"], "3,2": ["ring swap", "queen", "w"]}], ["His shield blocks arrows: he can't be shot or pinned. Anyone can still shove or pull him.", {"2,2": ["", "highguard", "w"], "3,2": ["", "queen", "w"], "0,2": ["", "archer", "b"]}], ["Recall, once per game: he and his Empress trade places from anywhere on the board. Once used, her Recall ring shows grey. Not while pinned or petrified.", {"0,0": ["", "highguard", "w"], "4,4": ["ring swap", "queen", "w"]}], ["Shoves the piece beside him 1 square, any direction.", {"2,2": ["", "highguard", "w"], "1,2": ["ring", "infantry", "b"], "0,2": ["dot"]}]]], ["archer", [["Steps 1 square, any direction.", {"4,2": ["", "archer", "w"], "3,1": ["dot"], "3,2": ["dot"], "3,3": ["dot"], "4,1": ["dot"], "4,3": ["dot"]}], ["Shoots straight or diagonal. The arrow hits the first piece in its way; your own pieces block it.", {"4,2": ["", "archer", "w"], "1,2": ["ring shoot", "spear", "b"], "0,2": ["", "gargoyle", "b"], "2,0": ["ring shoot", "brute", "b"]}], ["The enemy hit is knocked back 1 square and pinned (it pulses red): it can't move on its next turn.", {"4,2": ["", "archer", "w"], "0,2": ["pinned", "brute", "b"]}], ["If something is right behind it, it isn't knocked back, just pinned.", {"4,2": ["", "archer", "w"], "3,1": ["pinned", "brute", "b"], "2,0": ["", "brute", "b"]}], ["Spyre fire: once the Spyre is open, an arrow shot through it turns purple and knocks the target back 2 squares.", {"4,2": ["", "archer", "w"], "2,2": ["", "", "", "gap"], "1,2": ["ring shoot spyreFire", "brute", "b"]}], ["You can shoot a Templar, but his shield laughs it off: he isn't pinned or knocked back, and your turn is spent.", {"4,2": ["", "archer", "w"], "2,2": ["", "highguard", "b"], "1,2": ["", "queen", "b"]}], ["Shoves the piece beside him 1 square, any direction, friend or enemy.", {"2,2": ["", "archer", "w"], "1,2": ["ring", "infantry", "w"], "0,2": ["dot"]}]]], ["mage", [["Steps 1 square, any direction.", {"1,1": ["dot"], "1,2": ["dot"], "1,3": ["dot"], "2,1": ["dot"], "2,3": ["dot"], "3,1": ["dot"], "3,2": ["dot"], "3,3": ["dot"], "2,2": ["", "mage", "w"]}], ["Immune to petrify: the Neverbourne's gaze can't turn him to stone.", {"2,2": ["", "mage", "w"], "2,3": ["", "wraith", "b"]}], ["Raise the dead: select him and tap the arrow above him, then pick one of your fallen pieces. It rises on his square and he is gone.", {"2,2": ["", "mage", "w"]}], ["Any fallen piece can come back, but never the Empress: once she falls, it's over. Not while he's pinned or petrified.", {"2,2": ["", "brute", "w"]}], ["Shoves the piece beside him 1 square, any direction, friend or enemy.", {"2,2": ["", "mage", "w"], "1,2": ["ring", "infantry", "b"], "0,2": ["dot"]}]]], ["gargoyle", [["Steps 1 square, any direction.", {"1,1": ["dot"], "1,2": ["dot"], "1,3": ["dot"], "2,1": ["dot"], "2,3": ["dot"], "3,1": ["dot"], "3,2": ["dot"], "3,3": ["dot"], "2,2": ["", "gargoyle", "w"]}], ["Jumps exactly 2 squares in any straight line, over a piece or not, onto an empty square. Never over the Spyre.", {"2,2": ["", "gargoyle", "w"], "1,2": ["", "infantry", "b"], "0,2": ["dot"], "2,3": ["", "spear", "w"], "2,4": ["dot"], "0,0": ["dot"], "4,2": ["dot"], "4,4": ["dot"], "2,0": ["dot"], "0,4": ["dot"], "4,0": ["dot"]}], ["Pulls a piece: he steps back and it takes his square.", {"2,2": ["", "gargoyle", "w"], "1,2": ["ring pull", "spear", "b"], "3,2": ["dot"]}], ["Shoves the piece beside him 1 square, any direction.", {"2,2": ["", "gargoyle", "w"], "1,2": ["ring", "infantry", "b"], "0,2": ["dot"]}], ["Sacrifice: standing on the edge, he goes over and drags an enemy beside him down with him, whichever side it's on.", {"0,0": ["", "", "", "gap"], "0,1": ["", "", "", "gap"], "0,2": ["", "", "", "gap"], "0,3": ["", "", "", "gap"], "0,4": ["", "", "", "gap"], "1,2": ["", "gargoyle", "w"], "1,3": ["ring pull", "archer", "b"]}]]], ["wraith", [["Leaps in an L, over anything: 2 squares one way, 1 the other.", {"2,2": ["", "wraith", "w"], "0,1": ["dot"], "0,3": ["dot"], "1,0": ["dot"], "1,4": ["dot"], "3,0": ["dot"], "3,4": ["dot"], "4,1": ["dot"], "4,3": ["dot"]}], ["Enemies straight beside it (not diagonal) turn to stone: they can't move or act until it leaves. The Neverbourne, Mages and the Empress can't be petrified.", {"2,2": ["", "wraith", "w"], "1,2": ["stone", "brute", "b"], "2,3": ["stone", "archer", "b"], "1,1": ["", "infantry", "b"]}], ["A stony mist links it to every piece it holds, and their lower half turns to stone, so you can see whose piece it is and which Neverbourne to deal with.", {"2,2": ["", "wraith", "b"], "2,1": ["stone", "brute", "w"], "3,2": ["stone", "archer", "w"]}], ["Hit it with an arrow and it's pinned: a pinned Neverbourne can't petrify, so everything it held is free until the shooter's next move is done.", {"2,2": ["pinned", "wraith", "b"], "4,2": ["", "archer", "w"], "1,2": ["", "brute", "w"]}], ["It never pushes, pulls or shoots, and can be pushed, pulled and shot like anything.", {"2,2": ["ring", "wraith", "w"], "1,1": ["", "infantry", "b"]}]]], ["infantry", [["Moves 1 or 2 squares in a straight line, any direction. A 2-square move needs the square between to be empty.", {"1,1": ["dot"], "1,2": ["dot"], "1,3": ["dot"], "2,1": ["dot"], "2,3": ["dot"], "3,1": ["dot"], "3,2": ["dot"], "3,3": ["dot"], "2,2": ["", "infantry", "w"]}], ["Charging 2 squares into a piece shoves it 1 square on, and he takes its square.", {"3,2": ["", "infantry", "w"], "1,2": ["ring", "infantry", "b"], "0,2": ["dot"]}], ["Moving 1 square into a piece shoves it 1 square on, any direction.", {"2,2": ["", "infantry", "w"], "1,3": ["ring", "infantry", "b"], "2,1": ["ring", "archer", "w"]}]]], ["brute", [["Steps 1 square, any direction.", {"1,1": ["dot"], "1,2": ["dot"], "1,3": ["dot"], "2,1": ["dot"], "2,3": ["dot"], "3,1": ["dot"], "3,2": ["dot"], "3,3": ["dot"], "2,2": ["", "brute", "w"]}], ["Shoves the piece beside him, or a row of 2, 1 square on. Any direction, friend or enemy.", {"3,2": ["", "brute", "w"], "2,2": ["ring", "infantry", "b"], "1,2": ["", "archer", "b"], "0,2": ["dot"]}], ["Fat Foot, once a game: stomps an empty square beside him into a hole for good. Nothing can stand there; anything shoved or shot into it falls.", {"2,2": ["", "brute", "w"], "2,3": ["ring"]}]]]];
   function guideMini(m) {
     var cells = "";
     for (var r = 0; r < 5; r++) {
@@ -4611,7 +4639,7 @@ if (typeof document !== "undefined") {
     queen: "Your ruler. She never moves on her own, so protect her.",
     highguard: "Her bodyguard. His shield blocks arrows: he can't be shot or pinned. Shoves, swaps only with the Empress, and once per game can Recall her: they trade places from anywhere on the board. Once used, his Recall ring shows grey.",
     infantry: "Spear knight. Moves 1 or 2 squares in a line and charges into enemies.",
-    brute: "The muscle. Shoves a piece, or a row of two, one square.",
+    brute: "The muscle. Light Touch: shoves a piece, or a row of two, one square. Fat Foot, once a game: stomps an empty square beside him into a permanent hole that anything shoved or shot into falls through.",
     archer: "Shoots down a line. The target is knocked back and pinned. A Templar's shield laughs arrows off.",
     mage: "Steps 1 square and shoves. Immune to petrify. Raise the dead: he gives his life to bring back one of your fallen pieces onto his square.",
     gargoyle: "Jumps 2 squares over pieces, pulls enemies close, and from the edge can drag one down with him.",
@@ -4868,6 +4896,23 @@ if (typeof document !== "undefined") {
   }
   /* Heavy Shove impact: a deep boom, a grinding scrape and a rattle of stone. */
   var HEAVY_HIT = 260; /* ms from the start of the move to the impact */
+  /* Fat Foot: stone cracking and a spill of rubble tumbling down the hole. */
+  function crashSound(S, t) {
+    var ctx = S.ctx, sr = ctx.sampleRate, n = Math.floor(sr * 1.3), buf = ctx.createBuffer(1, n, sr), d = buf.getChannelData(0);
+    for (var i = 0; i < n; i++) {
+      var tt = i / sr, env = Math.exp(-tt * 7) * 0.9 + Math.exp(-tt * 2.2) * 0.25;
+      d[i] = (Math.random() * 2 - 1) * env;
+    }
+    /* little stones knocking as they fall */
+    for (var k = 0; k < 26; k++) {
+      var at = Math.floor(sr * (0.05 + Math.pow(Math.random(), 1.6) * 1.1)), amp = 0.9 * (1 - at / n), f = 900 + Math.random() * 2600;
+      for (var j = 0; j < sr * 0.03 && at + j < n; j++) { d[at + j] += Math.sin(2 * Math.PI * f * j / sr) * amp * Math.exp(-j / (sr * 0.006)); }
+    }
+    var src = ctx.createBufferSource(), lp = ctx.createBiquadFilter(), g = ctx.createGain();
+    src.buffer = buf; lp.type = "lowpass"; lp.frequency.setValueAtTime(5200, t); lp.frequency.exponentialRampToValueAtTime(900, t + 1.2);
+    g.gain.value = 0.42; src.connect(lp); lp.connect(g); g.connect(S.out); src.start(t);
+    contact(S, t, 0.7, 0.8, 0);
+  }
   function heavySound(S, t) {
     tone(S, t, "sine", 72, 34, 0.9, 0.85, 1, 0.3, 0.4);
     tone(S, t, "triangle", 120, 60, 0.25, 0.35, 1, 0.3);
@@ -4896,6 +4941,7 @@ if (typeof document !== "undefined") {
     else if (k === "pull" || k === "sacrifice") { chain(S, t); }
     else if (k === "raise") { /* the beam has its own sound (recallFx) */ }
     else if (k === "push" && move.heavy) { heavySound(S, t + HEAVY_HIT / 1000); voice("heave"); }
+    else if (k === "stomp") { heavySound(S, t + 0.06); crashSound(S, t + 0.1); }
     else if (k === "cleanse") { chimeNote(S, t, 880, 0.9); chimeNote(S, t + 0.08, 1318.5, 0.7); chimeNote(S, t + 0.16, 1760, 0.5); }
     else { contact(S, t, 0.85, 0.6, 0); scrape(S, t + 0.05, 0.18, 0.7); }
     if (fallen) { fall(S, t + 0.18 + (move.heavy ? HEAVY_HIT / 1000 : 0)); }

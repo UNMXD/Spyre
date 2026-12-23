@@ -1641,3 +1641,6 @@ body.skin-frozen .sq.corner .coord, body.skin-frozen .sq.gone .coord { color: #6
   .fxFear i { display: block; width: 52%; margin-top: -18%; opacity: 0; animation: fearFace 1.5s ease-out forwards; }
   .fxFear svg { display: block; width: 100%; height: auto; filter: drop-shadow(0 1px 2px rgba(0,0,0,0.5)); }
   @keyframes fearFace { 0% { opacity: 0; transform: translateY(20%) scale(0.5); } 14% { opacity: 1; transform: translateY(0) scale(1.08); } 24% { transform: translateY(0) scale(1) rotate(-6deg); } 34% { transform: rotate(6deg); } 44% { transform: rotate(-4deg); } 54% { opacity: 1; transform: rotate(0); } 100% { opacity: 0; transform: translateY(-45%); } }
+  /* Fat Foot holes stay black even when they're the last move */
+  .sq.gone.lastHot, body.skin-frozen .sq.gone.lastHot { background: #000 !important; box-shadow: none; }
+  .sq.gone.lastHot::before { opacity: 0; }

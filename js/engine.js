@@ -30,12 +30,21 @@ function inside(r, c) {
    enter, or be pushed, pulled, or shot into them. */
 /* A square a pushed piece falls from: off the board, or a black corner
    (the corners are open drops; nothing can step into them). */
+/* Fat Foot holes (Dec 23): a Broth can stomp a permanent hole once per game.
+   Holes live in a hidden 10th row of the board (board[9] = list of r*9+c),
+   so every copy, undo snapshot, save and worker message carries them.
+   HOLES is the list for the board being worked on: functions that take a
+   board call useHoles(board) first, and isCorner() treats a hole as a drop. */
+var HOLES = null, FAT_FOOT = true;
+function useHoles(b) { HOLES = b && b[9] && b[9].length ? b[9] : null; }
+function isHole(r, c) { return !!HOLES && HOLES.indexOf(r * 9 + c) >= 0; }
 function drop(r, c) { return !inside(r, c) || isCorner(r, c); }
 /* The pyre lights in the center after move 30 (half-move 60). */
 var PYRE_AT = 40, PYRE_LIT = false; /* the Spyre bursts alight with the collapse, after Black's 20th move */
 function isCorner(r, c) {
   /* Once the pyre is lit, the center square is a drop too. */
   if (PYRE_LIT && r === 4 && c === 4) { return true; }
+  if (HOLES && isHole(r, c)) { return true; }
   return (r === RING || r === 8 - RING) && (c === RING || c === 8 - RING);
 }
 function opponent(color) { return color === "w" ? "b" : "w"; }
@@ -45,6 +54,7 @@ function edgeDist(r, c) {
 /* Drop the outer ring: everything standing on it falls. Returns the new
    board and the fallen pieces; RING must already be raised. */
 function crumble(board) {
+  useHoles(board);
   var next = cloneBoard(board), fallen = [];
   for (var r = 0; r < 9; r++) {
     for (var c = 0; c < 9; c++) {
@@ -186,6 +196,7 @@ function countType(board, color, type) {
    swap/Recall with the Empress). He can still be pinned. */
 function shielded(q) { return false; } /* Templar is no longer unmovable: anyone can shove or pull him. He only blocks arrows (see the shot code). */
 function baseMoves(board, color) {
+  useHoles(board);
   var moves = [];
   for (var r = 0; r < 9; r++) {
     for (var c = 0; c < 9; c++) {
@@ -202,6 +213,15 @@ function baseMoves(board, color) {
         var rq = queenPos(board, color);
         if (rq && Math.max(Math.abs(rq.r - r), Math.abs(rq.c - c)) > 1) {
           moves.push({ fromR: r, fromC: c, toR: rq.r, toC: rq.c, kind: "swap", recall: true });
+        }
+      }
+      /* Fat Foot: once per game, a Broth stomps an empty square beside him
+         into a permanent hole (never the Spyre's square). */
+      if (p.type === "brute" && FAT_FOOT && !p.stomped) {
+        for (var fi = 0; fi < ALL_DIRS.length; fi++) {
+          var fr = r + ALL_DIRS[fi][0], fc = c + ALL_DIRS[fi][1];
+          if (!inside(fr, fc) || isCorner(fr, fc) || board[fr][fc] || (fr === 4 && fc === 4)) { continue; }
+          moves.push({ fromR: r, fromC: c, toR: fr, toC: fc, kind: "stomp" });
         }
       }
       function addStep(rr, cc, kind) {
@@ -570,6 +590,7 @@ function legalMoves(board, color) {
 /* Pinning shot: a piece hit by an arrow is pinned (can't act) until its
    side's next turn is over. */
 function applyMove(board, move) {
+  useHoles(board);
   var color = board[move.fromR][move.fromC].color;
   var res = applyMoveRaw(board, move), nb = res.board;
   /* Spell Break ends for a piece (or Mage) that moved: any piece standing on a
@@ -603,6 +624,12 @@ function applyMoveRaw(board, move) {
   var next = cloneBoard(board);
   var mover = next[move.fromR][move.fromC];
   var fallen = null;
+  if (move.kind === "stomp") {
+    var hl = (next[9] || []).slice(); hl.push(move.toR * 9 + move.toC); next[9] = hl;
+    var st = {}; for (var sk in mover) { st[sk] = mover[sk]; } st.stomped = true; next[move.fromR][move.fromC] = st;
+    useHoles(next);
+    return { board: next, fallen: null };
+  }
   if (move.kind === "pull") {
     var pulled = next[move.targetR][move.targetC];
     next[move.targetR][move.targetC] = null;
@@ -681,7 +708,7 @@ function winnerOf(board) {
 }
 var CODE = { wraith:"r", archer:"a", gargoyle:"g", highguard:"h", spear:"s", wall:"w", mage:"m", queen:"q", infantry:"i", brute:"b" };
 function boardKey(board, turn) {
-  var s = turn;
+  var s = turn + (board[9] && board[9].length ? "o" + board[9].join(".") : "");
   for (var r = 0; r < 9; r++) {
     for (var c = 0; c < 9; c++) {
       var p = board[r][c];
@@ -696,7 +723,7 @@ function boardKey(board, turn) {
 /* Full-range Archer is the strongest guard: it threatens the Empress from
    across the board, so the computer values keeping / removing one. */
 var VALUE = { wraith: 35, archer: 50, gargoyle: 30, highguard: 40, spear: 25, wall: 35, mage: 40, queen: 0, infantry: 15, brute: 30 };
-function evaluate(board) { /* from Black's side */
+function evaluate(board) { useHoles(board); /* from Black's side */
   var wq = queenPos(board, "w"), bq = queenPos(board, "b");
   if (!wq) { return 100000; }
   if (!bq) { return -100000; }
@@ -753,7 +780,7 @@ function computerMove(board, seenCounts) {
 var SIM_Q_DANGER = [900, 260, 90, 25, 0]; /* by Empress edge distance */
 var SEARCH_PLY = 0; /* game half-move count, set before each search */
 var EVAL_VALUE = { wraith: 36, archer: 40, gargoyle: 32, highguard: 45, spear: 35, wall: 50, mage: 45, queen: 0, infantry: 18, brute: 30 };
-function simEmpressThreat(board, q, qcolor) {
+function simEmpressThreat(board, q, qcolor) { useHoles(board);
   var threat = 0, foe = qcolor === "w" ? "b" : "w";
   function at(r, c) { return inside(r, c) && !isCorner(r, c) ? board[r][c] : null; }
   function hit(dr, dc, power) {
@@ -807,7 +834,7 @@ var OPENING_BOOK = {}; /* old book was for the previous front rank */
 var OPENING_BOOK_OLD = {"6,6,5,5": [["2,6,4,6", "move"], ["2,4,3,5", "move"], ["1,3,2,3", "swap"]], "7,1,8,1": [["1,7,6,2", "shoot"], ["1,3,2,2", "swap"], ["1,5,2,6", "swap"]], "7,3,8,2": [["2,7,3,7", "move"], ["1,3,1,4", "swap"], ["1,5,2,6", "push"]]};
 var EVAL_W = [478.32,  356.04,  394.78,  0,  188.31,  519.71,  2.32,  46.37,  14.41,  86.46,  -293.41,  -1014.1,  48.89,  82.34,  437.79,  268.59,  366.06,  290.92,  0.47,  1.6,  31.84,  146.32,  1092.75,  -127.13,  92.4,  -942.51,  555.99,  451.51,  -121.69,  -46.39,  73.99,  -88.9,  -503.21,  40.1,  32,  12]; /* built-in brain: round 6, 1,500 self-play games on today's rules (Dec 16). Beat round 4 69-27 (4 draws) at depth 2. */
 var FEAT_TYPES = ["archer", "gargoyle", "highguard", "spear", "wall", "infantry"];
-function simFeatures(board) {
+function simFeatures(board) { useHoles(board);
   var f = new Array(FEAT_N).fill(0), wq = null, bq = null, pieces = [];
   var left = crumbleLeft(SEARCH_PLY), doom = left <= 10 ? (11 - left) / 10 : 0;
   for (var r = 0; r < 9; r++) {
@@ -956,7 +983,7 @@ function simOrder(board, moves, color) {
    trusting the score. Only moves that touch the squares around her are
    tried, so it costs little. */
 var SEARCH_EXT = true;
-function canWinNow(board, color) {
+function canWinNow(board, color) { useHoles(board);
   var foe = color === "w" ? "b" : "w", qr = -1, qc = -1;
   for (var r = 0; r < 9 && qr < 0; r++) { for (var c = 0; c < 9; c++) { var q = board[r][c]; if (q && q.type === "queen" && q.color === foe) { qr = r; qc = c; break; } } }
   if (qr < 0) { return true; }
