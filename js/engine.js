@@ -322,7 +322,13 @@ function baseMoves(board, color) {
             /* A petrified piece is stone: the arrow can't pin it, and it blocks the shot. */
             if (haunted(board, tr, tc, target.color)) { break; }
             /* The Vanguard blocks arrows: he can't be shot, pinned or knocked back by one (he can still be shoved or pulled). */
-            if (target.type === "highguard") { break; } /* the Templar blocks arrows */
+            /* Dec 23: the Archer CAN shoot a Templar, but his shield laughs it off:
+               no pin, no knockback, the turn is simply spent (move.blocked). */
+            if (target.type === "highguard") {
+              moves.push({ fromR: r, fromC: c, toR: tr, toC: tc, kind: "shoot", targetR: tr, targetC: tc, dirR: dr, dirC: dc,
+                           dist: 0, line: [{ r: tr, c: tc, type: target.type, color: target.color }], falls: false, fire: viaSpyre, blocked: true });
+              break;
+            }
             if (target.color !== color && target.type !== "wall" &&
                 (ARCHER_HITS_ARCHER || target.type !== "archer")) {
               var beyondR = tr + dr, beyondC = tc + dc;
@@ -589,7 +595,7 @@ function applyMove(board, move) {
     var pr = move.targetR + sdd * move.dirR, pc = move.targetC + sdd * move.dirC;
     /* A pinned Empress can't be moved by her own side next turn: no Recall,
        no swap, no friendly shove or pull. Her escape is cut off. */
-    if (!move.friendly && !drop(pr, pc) && nb[pr][pc]) { var t = {}; for (var k2 in nb[pr][pc]) { t[k2] = nb[pr][pc][k2]; } t.pinned = true; nb[pr][pc] = t; }
+    if (!move.friendly && !move.blocked && !drop(pr, pc) && nb[pr][pc]) { var t = {}; for (var k2 in nb[pr][pc]) { t[k2] = nb[pr][pc][k2]; } t.pinned = true; nb[pr][pc] = t; }
   }
   return res;
 }

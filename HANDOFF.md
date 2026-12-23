@@ -689,3 +689,10 @@ Artifact: publish_files with every game file (index.html, css, js, assets) in mo
 
 ## Dec 22: Notion is the shared workspace
 - Notion Spyre page has Start here (for AIs), AI Handoff (database), Assets (database), Rulebook, Decision log, Idea parking lot. Claude: on every game change, also update the Rulebook / Decision log / Assets as relevant, and check AI Handoff for rows For Claude with Status New.
+
+## Shield Block: Archers can shoot Templars (Dec 23)
+- Design direction (Bobby): turn Spyre's character exceptions into named, recognizable abilities with their own animations, sounds and voice lines; design the experience of playing and watching, not just the rule. First one: the Templar's arrow immunity becomes **Shield Block**.
+- Rule: an enemy Templar is now a legal Archer target (engine: shoot move with blocked: true, dist 0). The hit changes nothing: no pin, no knockback; the Archer's turn is spent. Own pieces still block the shot. A blocked shot is effectively a waiting move; bots used it 3 times in 30 games (all late), balance W14 B14 D2.
+- UI: no faint "X" blocked line for Templars any more (still for Walls); the Templar gets a normal target ring. The arrow flies, and on impact a white flash blooms on the shield and fades (.fxShieldFlash), with Bobby's laugh + chink clip (assets/voice/shield-block.mp3, temporary sound, VO kind "shield", gain 0.55). No callout, no pin trail.
+- Text: How to play, Archer weakness ("Templars shrug off his arrows."), Templar Shield row ("Arrows can't pin or push him."), rules list, SPYRE_BRIEF.md.
+- Stamp ?v=12230915.
