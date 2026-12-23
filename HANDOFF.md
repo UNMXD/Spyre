@@ -708,3 +708,7 @@ Artifact: publish_files with every game file (index.html, css, js, assets) in mo
 - Sound: Bobby's Rise clip (assets/voice/rise.mp3, 1.75 s, peaks at 0.3-0.6 s) through its own 3.2 s reverb (dry 0.55, wet 0.5, low-passed 6.5 kHz), started 0.75 s in so the peak lands as the piece breaks the ground. Replaces the darkRaise synth (function kept, unused).
 - Added: 22 tiny white magic sparkles (.rdSpark) that twinkle and drift up around the rising piece (0.85-1.95 s), and a little glowing skull (.rdSkull, on its own layer above the dissolving Mage) that rises off him and fades (0.25-1.75 s).
 - Stamp ?v=12231115.
+
+## Dec 23 — Renames + Fear Me (?v=12231335)
+- Display names: Wraith → **The Neverbourne** (Bobby's spelling; card title shows "The Neverbourne", NAME map "Neverbourne"; plural also "the Neverbourne"), Brute → **Broth** (plural Broths), Archer → **Birdsong** (plural Birdsong). Internal type ids (wraith/brute/archer), CSS classes, notation letters and puzzle titles (e.g. "Brute Force", progress is keyed by title) unchanged.
+- assets/voice/fear-me.mp3 (FearMe.wav, 3.6 s) plays right when the "Petrified" voice line ends (src.onended in voice(), VO kind "fear").

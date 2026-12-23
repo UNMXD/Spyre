@@ -12,19 +12,19 @@ Last updated: 2026-12-22. This file is kept current by Claude after every change
 
 ## Board and flow
 - 9x9 board with the four corners cut off. Light army (White, Player 1) at the bottom, dark army (Black, Player 2) at the top.
-- Starting lines (left to right): back row Gargoyle, Wraith, Templar, Empress, Templar, Wraith, Gargoyle; front row Archer, Brute, Vanguard, Mage, Vanguard, Brute, Archer.
+- Starting lines (left to right): back row Gargoyle, Neverbourne, Templar, Empress, Templar, Neverbourne, Gargoyle; front row Birdsong, Broth, Vanguard, Mage, Vanguard, Broth, Birdsong.
 - Pieces fall when pushed or pulled off an edge. The Empress can't be pushed off by her own side.
 - After each side's 20th move: the outer ring collapses (anything on it falls; if both Empresses fall it's a draw), and the Spyre at the center bursts alight. A piece on the center square burns.
 - A side whose Empress could be thrown off next turn sees her square turn red: "cornered".
 
 ## The pieces (current rules)
 - **Empress**: never moves on her own. Lose her and you lose. Your pieces can push, pull or swap her, never off the edge. If an enemy arrow pins her, your side can't swap, Recall, shove or pull her next turn.
-- **Templar** (tank/bodyguard): steps 1, shoves 1. Swaps with his Empress beside him. **Shield Block**: the Archer can shoot him, but the shield laughs it off (white flash + laugh): no pin, no knockback, the shot just spends the Archer's turn. Can be shoved/pulled. **Recall**, once per game: he and his Empress trade places from anywhere; a crown on his shield disappears once used. Not while pinned or petrified.
+- **Templar** (tank/bodyguard): steps 1, shoves 1. Swaps with his Empress beside him. **Shield Block**: the Birdsong can shoot him, but the shield laughs it off (white flash + laugh): no pin, no knockback, the shot just spends the Birdsong's turn. Can be shoved/pulled. **Recall**, once per game: he and his Empress trade places from anywhere; a crown on his shield disappears once used. Not while pinned or petrified.
 - **Vanguard** (striker): moves 1 or 2 in a straight line; charging into a piece shoves it 1.
-- **Brute** (bruiser): steps 1; shoves a piece or a row of 2, one square. **Heavy Shove**: shoving a row of 2 that includes an enemy is a big moment: he heaves back, the ground shakes, dust bursts, with his "move, please" voice line.
-- **Archer** (ranged control): steps 1, shoves 1. Shoots straight or diagonal; the first piece hit is knocked back 1 and pinned (can't move next turn). Shooting a Templar does nothing (Shield Block); his own pieces still block the shot. Spyre fire: an arrow shot through the open Spyre turns purple and knocks back 2.
+- **Broth** (bruiser): steps 1; shoves a piece or a row of 2, one square. **Heavy Shove**: shoving a row of 2 that includes an enemy is a big moment: he heaves back, the ground shakes, dust bursts, with his "move, please" voice line.
+- **Birdsong** (ranged control): steps 1, shoves 1. Shoots straight or diagonal; the first piece hit is knocked back 1 and pinned (can't move next turn). Shooting a Templar does nothing (Shield Block); his own pieces still block the shot. Spyre fire: an arrow shot through the open Spyre turns purple and knocks back 2.
 - **Mage** (support): steps 1, shoves 1. Can't be petrified. **Raise the dead**: gives his life to bring back one of your fallen pieces (never the Empress) on his square. (A "ward" that protected allies from petrify was tried and removed.)
-- **Wraith** (control): leaps in an L over anything. Enemies straight beside it turn to stone (petrified: can't move or act) until it leaves; Wraiths, Mages and Empresses are immune. A pinned Wraith can't petrify. It never pushes, pulls or shoots.
+- **The Neverbourne** (control): leaps in an L over anything. Enemies straight beside it turn to stone (petrified: can't move or act) until it leaves; Neverbourne, Mages and Empresses are immune. A pinned Neverbourne can't petrify. It never pushes, pulls or shoots.
 - **Gargoyle** (assassin/utility): steps 1, shoves 1, jumps exactly 2 in a straight line over a piece (never over the Spyre). Pulls: steps back and the piece takes his square. **Sacrifice**: standing on the edge, he goes over and drags an enemy beside him down with him.
 
 ## Modes and features
@@ -34,7 +34,7 @@ Last updated: 2026-12-22. This file is kept current by Claude after every change
 - "You have no chance" moment: a hopeless side is offered a forfeit; fighting on and winning pays a bonus.
 - Voice callouts (pinned, petrified, sacrifice, banished, cornered, recall), an end theme.
 - Soundtracks (menu): **Orchestra** (default), Guitar, Epic, Random. Layers come in by move number and by how tense the game is. Reverb is the only effect. All three are Bobby's sketches/placeholders, not final music.
-- Piece card: tap any piece to see a pixel-art portrait (light and dark versions, gently animated), role and 2-3 short moves. The Archer is a woman with angel-wing ears (light) / bat-wing ears (dark).
+- Piece card: tap any piece to see a pixel-art portrait (light and dark versions, gently animated), role and 2-3 short moves. The Birdsong is a woman with angel-wing ears (light) / bat-wing ears (dark).
 - Board skins: Classic, Frozen (ice tiles with drifting snow). Frozen is a candidate $1 skin.
 - Phones are portrait-only (sideways shows "Turn your phone upright").
 

@@ -10,7 +10,7 @@
 var ALL_DIRS = [[-1,-1],[-1,0],[-1,1],[0,-1],[0,1],[1,-1],[1,0],[1,1]];
 var ORTHO_DIRS = [[-1,0],[0,-1],[0,1],[1,0]];
 var DIAG_DIRS = [[-1,-1],[-1,1],[1,-1],[1,1]];
-var NAME = { crumble:"the crumbling edge", wraith:"Wraith", archer:"Archer", gargoyle:"Gargoyle", highguard:"Templar", spear:"Spear", wall:"Wall", mage:"Mage", queen:"Empress", infantry:"Vanguard", brute:"Brute" };
+var NAME = { crumble:"the crumbling edge", wraith:"Neverbourne", archer:"Birdsong", gargoyle:"Gargoyle", highguard:"Templar", spear:"Spear", wall:"Wall", mage:"Mage", queen:"Empress", infantry:"Vanguard", brute:"Broth" };
 var GUARD_LINE = ["gargoyle","archer","spear","highguard","wall","highguard","spear","archer","gargoyle"];
 
 /* The tower keeps crumbling: every CRUMBLE_EVERY half-moves (20 moves
