@@ -1195,7 +1195,6 @@ if (typeof document !== "undefined") {
     Object.keys(after).forEach(function (k) { if (!stonesBefore[k]) { (hitsMe(after[k]) ? fresh : theirs).push(after[k]); } });
     if (fresh.length || theirs.length) {
       var list = fresh.length ? fresh : theirs;
-      fearFaces(fresh.concat(theirs));
       callout("stone", "Petrified!",
         list.length > 1 ? "Fear turns " + list.length + " pieces to stone." : whose(list[0]) + " is struck with fear and turns to stone.", !fresh.length);
       return;
