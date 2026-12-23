@@ -35,7 +35,7 @@ function inside(r, c) {
    so every copy, undo snapshot, save and worker message carries them.
    HOLES is the list for the board being worked on: functions that take a
    board call useHoles(board) first, and isCorner() treats a hole as a drop. */
-var HOLES = null, FAT_FOOT = true;
+var HOLES = null, FAT_FOOT = false; /* off (Dec 23): holes ruined the terrain; Broth's 2nd special is being redesigned */
 function useHoles(b) { HOLES = b && b[9] && b[9].length ? b[9] : null; }
 function isHole(r, c) { return !!HOLES && HOLES.indexOf(r * 9 + c) >= 0; }
 function drop(r, c) { return !inside(r, c) || isCorner(r, c); }
