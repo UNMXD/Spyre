@@ -921,7 +921,7 @@ if (typeof document !== "undefined") {
     if (fx.arrow) { d = Math.max(d, arrowTime(fx.arrow) + 60); }
     if (fx.zap) { d = Math.max(d, 420); }
     if (fx.recall) { d = Math.max(d, 1450); } /* "Recalled!" when she lands */
-    if (fx.raise) { d = Math.max(d, 1750); } /* "Risen!" when he is up */
+    if (fx.raise) { d = Math.max(d, 1750); } /* "Rise!" when he is up */
     fx.slides.forEach(function (sl) { d = Math.max(d, sl.delay + (sl.dur || 190) + 10); });
     fx.falls.forEach(function (f) { d = Math.max(d, f.delay + (f.burn ? 550 : 450)); });
     return d;
@@ -1170,7 +1170,7 @@ if (typeof document !== "undefined") {
     if (crumbled) { callout("crumble", "Collapse!", crumbled.length ? crumbled.length + (crumbled.length === 1 ? " piece falls" : " pieces fall") + " into the void." : "The edge falls into the void."); return; }
     var sm = fallen && !hitsMe(fallen);
     if (move.kind === "stomp") { callout("stomp", "Fat Foot!", "The floor caves in.", !hitsMe(mover)); return; }
-    if (move.kind === "raise") { callout("raise", "Risen!", "", !hitsMe(mover)); return; }
+    if (move.kind === "raise") { callout("raise", "Rise!", "", !hitsMe(mover)); return; }
     if (move.recall && !fallen) { callout("recall", "Recalled!", "", !hitsMe(mover)); return; }
     if (move.kind === "sacrifice" && fallen) {
       callout("sac", "Sacrifice!", "The Gargoyle takes " + whose(fallen).replace(/^Your/, "your").replace(/^Their/, "their") + " down with him.", sm); return;

@@ -725,3 +725,4 @@ Artifact: publish_files with every game file (index.html, css, js, assets) in mo
 - **Pin pillar** (Perfect Pitch): pinBeam(sq,on) adds span.pinBeam (red pillar from the board top down to the piece, z5, screen blend, drops in at --pin-delay, flickers) + span.pinShadow on pinned squares; .piece.pinned floats (--lift -13%, registered) and jitters (pinStatic on the `translate` property; --dir flips for #board.flipped). Lasts while p.pinned.
 - **Birdsong is she/her** (blind, mask; Bobby's sketch). Two texts fixed.
 - **Gargoyle Sacrifice**: straight back only (enemy in front, drop directly behind). The Dec 20 "from any edge, any side" (gEdge) case removed; SACRIFICE flag. Bot threat term updated to match. 21 puzzles unchanged; 30 bot games W17 B11 D2, 11 sacrifices (was 30), 2 Empress kills (was 6).
+- Raise callout now says "Rise!" (was "Risen!"). (?v=12241242)
