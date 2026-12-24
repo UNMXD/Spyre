@@ -727,3 +727,4 @@ Artifact: publish_files with every game file (index.html, css, js, assets) in mo
 - **Gargoyle Sacrifice**: straight back only (enemy in front, drop directly behind). The Dec 20 "from any edge, any side" (gEdge) case removed; SACRIFICE flag. Bot threat term updated to match. 21 puzzles unchanged; 30 bot games W17 B11 D2, 11 sacrifices (was 30), 2 Empress kills (was 6).
 - Raise callout now says "Rise!" (was "Risen!"). (?v=12241242)
 - New Broth voice line for Light Touch (row-of-2 shove on an enemy): New_Recording_106 trimmed to 0.86-2.52 s, high-passed, 12 ms fade in / 160 ms fade out, peak -1 dB; replaces assets/voice/heavy-shove.mp3 (same VO key "heave"); heave gain 0.5 -> 0.8. (?v=12241420)
+- Renamed the Broth line to assets/voice/broth-light-touch.mp3 so phones drop the cached old heavy-shove.mp3 (voice files carry no ?v). Rule: give a replaced audio file a NEW name. (?v=12241425)
