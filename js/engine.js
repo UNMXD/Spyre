@@ -194,6 +194,7 @@ function countType(board, color, type) {
 }
 /* The Templar's unbreakable shield: nothing moves him but himself (and his
    swap/Recall with the Empress). He can still be pinned. */
+var SACRIFICE = true; /* Dec 24: Sacrifice only straight back (enemy in front, drop behind him); no more from the side on any edge */
 function shielded(q) { return false; } /* Templar is no longer unmovable: anyone can shove or pull him. He only blocks arrows (see the shot code). */
 function baseMoves(board, color) {
   useHoles(board);
@@ -480,7 +481,7 @@ function baseMoves(board, color) {
           /* Sacrifice (Dec 20): standing on any edge, or with the Spyre
              right behind him, he goes over and drags an enemy beside him
              down with him, whichever way it stands. */
-          if (target.color !== color && (gEdge || drop(retreatR, retreatC))) {
+          if (SACRIFICE && target.color !== color && drop(retreatR, retreatC)) {
             /* Sacrifice: with an edge, a gap or the pyre right behind him, he
                goes down and drags the enemy with him. */
             /* ...or with the pyre right behind him: he dives into the fire
@@ -798,7 +799,7 @@ function simEmpressThreat(board, q, qcolor) { useHoles(board);
     if (a1 && a1.color === foe) {
       if (a1.type === "spear" || a1.type === "infantry" || a1.type === "brute" || a1.type === "highguard" || a1.type === "gargoyle") { hit(-dr, -dc, 1); }
       /* Gargoyle on the edge, no room behind him: he can drag her over. */
-      if (a1.type === "gargoyle" && edgeDist(q.r + dr, q.c + dc) === 0) { threat += 950; }
+      if (SACRIFICE && a1.type === "gargoyle" && drop(q.r + 2 * dr, q.c + 2 * dc)) { threat += 950; }
     }
     /* Templar pushing a line with her in it (up to 3 pieces). */
     var n = 1, rr = q.r + dr, rc = q.c + dc, blocked = false;

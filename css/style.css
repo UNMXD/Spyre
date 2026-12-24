@@ -1286,8 +1286,44 @@
      starting as the arrow lands (--pin-delay). --fill is registered as a
      color so it can animate. */
   @property --fill { syntax: "<color>"; inherits: true; initial-value: #fffaf2; }
-  .piece.w.pinned { animation: pinPulseW 1.2s ease-in-out infinite; animation-delay: var(--pin-delay, 0ms); }
-  .piece.b.pinned { animation: pinPulseB 1.2s ease-in-out infinite; animation-delay: var(--pin-delay, 0ms); }
+  /* Perfect Pitch (Dec 24): the pinned piece lifts just off the floor and
+     jitters like static, straining against a red pillar that holds it. */
+  @property --lift { syntax: "<percentage>"; inherits: false; initial-value: 0%; }
+  .piece.w.pinned { animation: pinPulseW 1.2s ease-in-out var(--pin-delay, 0ms) infinite, pinLift 0.5s cubic-bezier(.2,.8,.3,1) var(--pin-delay, 0ms) both, pinStatic 0.42s steps(1) var(--pin-delay, 0ms) infinite; }
+  .piece.b.pinned { animation: pinPulseB 1.2s ease-in-out var(--pin-delay, 0ms) infinite, pinLift 0.5s cubic-bezier(.2,.8,.3,1) var(--pin-delay, 0ms) both, pinStatic 0.42s steps(1) var(--pin-delay, 0ms) infinite; }
+  #board .piece.pinned { --dir: 1; }
+  #board.flipped .piece.pinned { --dir: -1; }
+  @keyframes pinLift { from { --lift: 0%; } to { --lift: -13%; } }
+  @keyframes pinStatic {
+    0% { translate: 0 calc(var(--lift) * var(--dir)); }
+    12% { translate: 1.6px calc((var(--lift) - 1.5%) * var(--dir)); }
+    25% { translate: -1.2px calc(var(--lift) * var(--dir)); }
+    37% { translate: 0.6px calc((var(--lift) + 1.2%) * var(--dir)); }
+    50% { translate: -1.8px calc((var(--lift) - 0.6%) * var(--dir)); }
+    62% { translate: 1px calc(var(--lift) * var(--dir)); }
+    75% { translate: -0.4px calc((var(--lift) - 1.2%) * var(--dir)); }
+    87% { translate: 1.3px calc((var(--lift) + 0.6%) * var(--dir)); }
+  }
+  /* the pillar: from the top of the board down onto the piece */
+  .pinBeam { position: absolute; left: 50%; width: 46%; margin-left: -23%; bottom: 40%; height: calc((var(--up) + 0.4) * 100%);
+    z-index: 5; pointer-events: none; transform-origin: 50% 0; mix-blend-mode: screen;
+    animation: pinBeamIn 0.3s cubic-bezier(.3,.7,.3,1) var(--pin-delay, 0ms) both, pinBeamFlick 0.24s steps(1) var(--pin-delay, 0ms) infinite; }
+  .pinBeam i, .pinBeam b { position: absolute; top: 0; bottom: 0; display: block; }
+  .pinBeam i { left: 0; right: 0; border-radius: 45%; filter: blur(3px);
+    background: linear-gradient(to top, rgba(255,50,35,0.85), rgba(255,30,25,0.42) 28%, rgba(220,0,0,0.12) 70%, rgba(200,0,0,0)); }
+  .pinBeam b { left: 37%; right: 37%; border-radius: 3px;
+    background: linear-gradient(to top, #fff 0%, #ffd9d2 7%, rgba(255,90,70,0.95) 22%, rgba(255,60,45,0.35) 60%, rgba(255,60,45,0)); }
+  #board.flipped .pinBeam { bottom: auto; top: 40%; height: calc((var(--down) + 0.4) * 100%); transform-origin: 50% 100%; }
+  #board.flipped .pinBeam i { background: linear-gradient(to bottom, rgba(255,50,35,0.85), rgba(255,30,25,0.42) 28%, rgba(220,0,0,0.12) 70%, rgba(200,0,0,0)); }
+  #board.flipped .pinBeam b { background: linear-gradient(to bottom, #fff 0%, #ffd9d2 7%, rgba(255,90,70,0.95) 22%, rgba(255,60,45,0.35) 60%, rgba(255,60,45,0)); }
+  @keyframes pinBeamIn { from { transform: scaleY(0); opacity: 0; } 60% { opacity: 1; } to { transform: scaleY(1); opacity: 1; } }
+  @keyframes pinBeamFlick { 0% { opacity: 1; } 25% { opacity: 0.78; } 50% { opacity: 0.95; } 75% { opacity: 0.7; } }
+  /* its shadow stays on the floor while the piece hovers */
+  .pinShadow { position: absolute; left: 27%; width: 46%; bottom: 7%; height: 11%; border-radius: 50%; z-index: 1; pointer-events: none;
+    background: radial-gradient(ellipse at center, rgba(40,0,0,0.75), rgba(200,20,15,0.35) 45%, rgba(0,0,0,0) 72%);
+    animation: pinShadowIn 0.5s ease-out var(--pin-delay, 0ms) both; }
+  #board.flipped .pinShadow { bottom: auto; top: 7%; }
+  @keyframes pinShadowIn { from { opacity: 0; transform: scale(1.3); } to { opacity: 1; transform: scale(1); } }
   @keyframes pinPulseW { 0%, 100% { --fill: #fffaf2; } 50% { --fill: #e0443a; } }
   @keyframes pinPulseB { 0%, 100% { --fill: #1a090c; } 50% { --fill: #b8241e; } }
   /* Online chat, under the board. */
@@ -1644,3 +1680,14 @@ body.skin-frozen .sq.corner .coord, body.skin-frozen .sq.gone .coord { color: #6
   /* Fat Foot holes stay black even when they're the last move */
   .sq.gone.lastHot, body.skin-frozen .sq.gone.lastHot { background: #000 !important; box-shadow: none; }
   .sq.gone.lastHot::before { opacity: 0; }
+  /* Spyre VFX (Dec 24): two canvases over the board. Low = darkening, purple
+     light and the pit (over tiles, under pieces); high = the beam (over
+     pieces, under the lightning). They counter-rotate on a flipped board so
+     the beam always rises toward the top of the screen. */
+  .spyreVfx { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; display: block; opacity: 0; transition: opacity 1.4s ease-in; }
+  .spyreVfx.on { opacity: 1; }
+  .spyreVfx.vfxLow { z-index: 1; }
+  .spyreVfx.vfxHigh { z-index: 6; }
+  #board.flipped .spyreVfx { transform: rotate(180deg); }
+  body.spyreDim .spyreVfx { opacity: 0 !important; transition: opacity 2.6s ease-in; }
+  #board.vfxSpyre #pyreFx, #board.vfxSpyre #pyreEm { visibility: hidden; }
