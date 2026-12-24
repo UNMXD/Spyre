@@ -5386,7 +5386,7 @@ if (typeof document !== "undefined") {
   function voice(kind) {
     if (!soundOn || !VO_SRC[kind]) { return; }
     var S = sfxCtx(); if (!S) { return; }
-    function play(buf) { var src = S.ctx.createBufferSource(), g = S.ctx.createGain(); g.gain.value = kind === "shield" ? 0.55 : kind === "heave" ? 0.5 : kind === "fear" ? 0.12 : kind === "bird" ? 0.45 : 0.38; src.buffer = buf; src.connect(g); g.connect(S.out); src.start(S.ctx.currentTime + 0.03); if (kind === "stone") { setTimeout(function () { voice("fear"); }, Math.max(0, buf.duration - 0.4) * 1000 + 30); } }
+    function play(buf) { var src = S.ctx.createBufferSource(), g = S.ctx.createGain(); g.gain.value = kind === "shield" ? 0.55 : kind === "heave" ? 0.8 : kind === "fear" ? 0.12 : kind === "bird" ? 0.45 : 0.38; src.buffer = buf; src.connect(g); g.connect(S.out); src.start(S.ctx.currentTime + 0.03); if (kind === "stone") { setTimeout(function () { voice("fear"); }, Math.max(0, buf.duration - 0.4) * 1000 + 30); } }
     if (voBuf[kind] === true) { return; }
     if (voBuf[kind]) { play(voBuf[kind]); return; }
     if (!voRaw[kind]) { return; }
